@@ -212,6 +212,9 @@ match. The site says "Adya Mahakali" everywhere (12,859 mentions) and **"Adya Ka
   `src/pages/index.astro`
   Add a 5th FAQ to the home `FAQPage`: "What is Adya Kali Sahasranama?" with a 2-sentence answer linking `/names/`.
   *Acceptance:* 5 questions in schema and visible FAQ; links resolve.
+  *Status 2026-11-30: **closed — will not be done.** Owner decision: stick with the current home page as-is; the
+  brand phrase is already carried by the schema `alternateName` and the visible "also known as" line (A1/A2), and
+  the home page is the URL currently holding #2 for `adya kali sahasranama`. Do not reopen.*
 
 ### Lane B — Mid-tail pages (parallel, one agent per file)
 
@@ -373,6 +376,8 @@ persistent task if needed. Reports used: Performance (Web, 3 months / 28 days), 
 | 2026-11-21 | C4 indexing requests | 8/8 filed and confirmed 'Indexing requested' in URL Inspection: `/`, `/names/`, `/kali-sahasranama-benefits/`, `/kali-sahasranama-lyrics/`, `/kali-sahasranama-pdf/`, `/1008-names-of-kali/`, `/names/kali/`, `/names/shmashana-kalika/`. Re-inspecting shows 'Crawled' status over the following days/weeks. |
 | 2026-11-21 | C5 1008namesofmakali.com 301 | Done and live 2026-11-21: Cloudflare zone `1008namesofmakali.com` → Redirect Rules → "1008namesofmakali.com to 1000namesofmakali.com (301)", expression `http.host eq "1008namesofmakali.com"`, dynamic target `concat("https://1000namesofmakali.com", http.request.uri.path)`, 301, preserve query string. Spot checks: `https://1008namesofmakali.com/` → 301 apex `/`; `/names/kali/?probe=c5` → 301 apex `/names/kali/?probe=c5`; `/pdf/` → 301 apex `/pdf/` (then apex `/pdf/` → 301 `/kali-sahasranama-pdf/`); `/does-not-exist/` → 301 apex `/does-not-exist/`; apex `/names/kali/` still 200. Whole-domain 301 is live; the domain stays registered — auto-renew confirmed ON 2026-11-23 (expires 2027-03-27). GSC should show the 1008 URLs dropping out over the following weeks. |
 | | India SERP snapshot (D3) | _pending_ |
+| 2026-11-30 | Owner decision: sister-site crowding | **Not competition.** `kaliputra.com` and `adyakali.com` holding the top slots on the brand queries is accepted, not a problem to solve: no cross-site consolidation, no link requests between the properties, no attempt to outrank them. The site stands on its own content depth. Do not re-raise this as an action in future reviews — record it as context only. |
+| 2026-11-30 | A3 brand coverage (content audit) | **A3 implemented.** `/kali-sahasranama-lyrics/` gained FAQ "Is the Kali Sahasranama the same as a Sahasranamavali?" (visible + `FAQPage`, 5 questions total) and a body sentence naming the Adya Kali Sahasranamavali; `/names/` gained one sentence placing the ranges in avali order. Title/description unchanged (52 / 152 chars). `npm run build` 1,063 pages · `npm test` · `npm run check:syntax` · `npx playwright test smoke.spec.js` 45/45 pass; sitemap `lastmod` untouched (max 2026-11-21). Rationale in [`content-audit-2026-11-30.md`](content-audit-2026-11-30.md). **A4 closed the same day by owner decision** — the home page stays as-is; site sticks to what it has. |
 
 ## 10. Open questions
 
