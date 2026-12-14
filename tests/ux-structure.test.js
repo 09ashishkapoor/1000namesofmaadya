@@ -183,7 +183,7 @@ function testAccessibilityFloor() {
 /* ---------- assets, service worker, headers, sitemap ---------- */
 
 function testVersionedAssetsAndOfflineShell() {
-	assertIncludes(readerPage, "const assetVersion = encodeURIComponent(packageJson.version || '1');", "assets stay versioned");
+	assertIncludes(readerPage, "const assetVersion = encodeURIComponent(siteVersion);", "assets are versioned from the bumped edition version");
 	assertIncludes(readerPage, "window.__ASSET_VERSION__ = assetVersion;", "the version reaches the client");
 	assertIncludes(readerPage, "src={versionedAsset('/app.js')}", "app.js is cache-busted");
 	assertIncludes(readerPage, "href={versionedAsset('/pothi.css')}", "the stylesheet is cache-busted");

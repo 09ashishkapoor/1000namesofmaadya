@@ -13,7 +13,6 @@ import Colophon from '../components/Colophon.astro';
 
 const { ranges, totalCount } = getStaticNamesData();
 
-const packageJson = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8'));
 const versionJson = JSON.parse(readFileSync(join(process.cwd(), 'public', 'version.json'), 'utf8'));
 const siteVersion = versionJson.version || '1.0';
 // The date the edition was built, not the day this page was compiled: the
@@ -24,7 +23,9 @@ const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
 	day: 'numeric',
 	timeZone: 'UTC',
 }).format(new Date(`${versionJson.buildDate || '2026-01-01'}T00:00:00Z`));
-const assetVersion = encodeURIComponent(packageJson.version || '1');
+// package.json stays at 1.1.0 across releases; version.json is bumped on every
+// committed change, so it is the version that actually busts caches.
+const assetVersion = encodeURIComponent(siteVersion);
 function versionedAsset(path) {
 	return `${path}?v=${assetVersion}`;
 }

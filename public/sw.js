@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "adya-shell-";
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const CORE_ASSETS = [
 	"/",
@@ -11,14 +11,18 @@ const CORE_ASSETS = [
 	"/name-spine.json",
 	"/data_manifest.json",
 	"/data_chunk_1.json",
+	"/search-index.json",
 ];
 
-function getCacheKey(input, includeSearch = false) {
+// Cache entries are keyed by pathname so the install-time precache (written
+// without a query string) is found when the app requests /asset.js?v=1.76.
+// Query strings only carry cache-busting versions; the file is the same.
+function getCacheKey(input) {
 	const url = new URL(
 		typeof input === "string" ? input : input.url,
 		self.location.origin,
 	);
-	return includeSearch ? url.pathname + url.search : url.pathname;
+	return url.pathname;
 }
 
 self.addEventListener("install", (event) => {
@@ -45,15 +49,15 @@ self.addEventListener("activate", (event) => {
 	);
 });
 
-async function readFromCache(request, includeSearch = false) {
+async function readFromCache(request) {
 	const cache = await caches.open(CACHE_NAME);
-	return cache.match(getCacheKey(request, includeSearch));
+	return cache.match(getCacheKey(request));
 }
 
-async function writeToCache(request, response, includeSearch = false) {
+async function writeToCache(request, response) {
 	if (!response || !response.ok) return response;
 	const cache = await caches.open(CACHE_NAME);
-	await cache.put(getCacheKey(request, includeSearch), response.clone());
+	await cache.put(getCacheKey(request), response.clone());
 	return response;
 }
 
@@ -70,15 +74,15 @@ async function handleNavigation(request) {
 	}
 }
 
+// Network-first so a changed app.js, stylesheet or data file reaches returning
+// readers; the cache is the offline fallback. Serving cache-first under a
+// stable ?v= query is what left old app.js (set-only search) on devices.
 async function handleStaticRequest(request) {
-	const cached = await readFromCache(request, true);
-	if (cached) return cached;
-
 	try {
 		const response = await fetch(request);
-		return writeToCache(request, response, true);
+		return writeToCache(request, response);
 	} catch (error) {
-		return cached || Response.error();
+		return (await readFromCache(request)) || Response.error();
 	}
 }
 
