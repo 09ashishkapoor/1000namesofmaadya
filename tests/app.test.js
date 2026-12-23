@@ -225,7 +225,21 @@ testStatusWritesTextAndErrorClass();
 testReaderBootstrapsFromServerPayload();
 testSelectNameIgnoresOutOfRange();
 
+async function testNameTitlesAreShortAndDistinct() {
+	const { nameTitle, TITLE_LIMIT } = await import("../src/lib/nameTitle.mjs");
+	const { pageGroups } = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src", "data", "name-mapping.json"), "utf8"));
+	const seen = new Map();
+	for (const page of pageGroups) {
+		const title = nameTitle(page);
+		assert.ok(title.length <= TITLE_LIMIT, `${page.slug}: title is ${title.length} characters: ${title}`);
+		assert.ok(title.startsWith(`${page.spelling_common} Meaning`), `${page.slug}: the name leads the title`);
+		assert.ok(!seen.has(title), `${page.slug} and ${seen.get(title)} share a title: ${title}`);
+		seen.set(title, page.slug);
+	}
+}
+
 testExcerptsReadCleanlyForEveryName()
+	.then(testNameTitlesAreShortAndDistinct)
 	.then(() => console.log("app.js reader tests passed"))
 	.catch((error) => {
 		console.error(error);
