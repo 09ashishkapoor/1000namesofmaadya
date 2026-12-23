@@ -140,7 +140,11 @@ test("the night-reading control toggles and persists across pages", async ({ pag
 
 	const toggle = page.locator("[data-theme-toggle]");
 	await expect(toggle).toHaveAttribute("aria-pressed", "false");
+	await expect(toggle.locator(".moon")).toBeVisible();
+	await expect(toggle.locator(".sun")).toBeHidden();
 	await toggle.click();
+	await expect(toggle.locator(".sun")).toBeVisible();
+	await expect(toggle.locator(".moon")).toBeHidden();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
 	await expect(toggle).toHaveAttribute("aria-pressed", "true");
 	await expect(toggle).toHaveAttribute("aria-label", "Switch to day reading");
@@ -148,6 +152,56 @@ test("the night-reading control toggles and persists across pages", async ({ pag
 	await page.goto("/names/kali/", { waitUntil: "load" });
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
 	await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the alias line keeps the space before an inline tag", async ({ page }) => {
+	await gotoHome(page);
+	await expect(page.locator(".cover-copy")).toContainText("the Adya Kali Sahasranamavali,");
+});
+
+test("the running head marks the current section", async ({ page }) => {
+	await blockExternalTelemetry(page);
+	await page.goto("/names/kali/", { waitUntil: "load" });
+	const current = page.locator(".bar nav a[aria-current]");
+	await expect(current).toHaveText("Names");
+	await expect(current).not.toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
+});
+
+for (const path of ["/names/", "/108-names-of-kali/", "/about/"]) {
+	for (const width of [390, 760, 1280]) {
+		test(`the devotional image is never cropped on ${path} at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await blockExternalTelemetry(page);
+			await page.goto(path, { waitUntil: "load" });
+			const image = page.locator(".page-figure img");
+			await image.scrollIntoViewIfNeeded();
+			const ratio = await image.evaluate((img) => img.clientWidth / img.clientHeight);
+			expect(ratio).toBeCloseTo(1920 / 1080, 1);
+		});
+	}
+}
+
+test("the name number sits inside its panel, clear of the heading", async ({ page }) => {
+	await blockExternalTelemetry(page);
+	for (const width of [800, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto("/names/sadhaka-prachurananda-sampatti-sukha-dayini/", { waitUntil: "load" });
+		await page.evaluate(() => document.fonts.ready);
+		const gaps = await page.evaluate(() => {
+			const folio = document.querySelector(".sheet .folio").getBoundingClientRect();
+			const panel = document.querySelector(".sheet .panel").getBoundingClientRect();
+			const range = document.createRange();
+			range.selectNodeContents(document.querySelector("#means"));
+			return {
+				top: folio.top - panel.top,
+				right: panel.right - folio.right,
+				heading: folio.left - range.getBoundingClientRect().right,
+			};
+		});
+		expect(gaps.top).toBeGreaterThan(10);
+		expect(gaps.right).toBeGreaterThan(10);
+		expect(gaps.heading).toBeGreaterThan(0);
+	}
 });
 
 test("the reader table of contents and pager are keyboard reachable", async ({ page }) => {

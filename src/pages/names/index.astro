@@ -67,7 +67,7 @@ const enDash = (value) => String(value).replace(/-/g, '–');
 		</ol>
 	</nav>
 
-	<p class="page-kicker">Static study hub · {totalCount.toLocaleString('en-US')} names in {ranges.length} ranges</p>
+	<p class="page-kicker">All {totalCount.toLocaleString('en-US')} names in {ranges.length} ranges</p>
 	<h1>Adya Mahakali Names Hub</h1>
 
 	<nav class="rtabs" aria-label="Name ranges" style="margin-top:clamp(18px,2.4vw,26px)">
@@ -78,7 +78,7 @@ const enDash = (value) => String(value).replace(/-/g, '–');
 		))}
 	</nav>
 
-	<figure class="page-figure" style="margin-top:clamp(22px,3vw,34px)">
+	<figure class="page-figure">
 		<img
 			src="/MaaAdyaKali_5.webp"
 			alt="Statue of Maa Adya Mahakali with a trident, skull garland, and red hibiscus flowers"
@@ -92,7 +92,7 @@ const enDash = (value) => String(value).replace(/-/g, '–');
 
 	<section class="hero-panel" style="margin-top:clamp(22px,3vw,34px)">
 		<p class="intro">
-			Use this static hub to browse all <strong>{totalCount}</strong> Adya Mahakali names by range. Each section page
+			Browse all <strong>{totalCount.toLocaleString('en-US')}</strong> Adya Mahakali names here by range. Each section page
 			lists its entries with one-line and detailed English meanings, and every name links to its own reference page
 			with Devanagari, transliteration, alternate spellings, and meaning.
 		</p>
@@ -142,7 +142,7 @@ const enDash = (value) => String(value).replace(/-/g, '–');
 			</h2>
 			<span
 				class="meta"
-				style="font-family:var(--serif);font-size:12.5px;font-variant:all-small-caps;letter-spacing:.12em;color:var(--ash)"
+				style="font-family:var(--serif);font-size:14.5px;font-variant:all-small-caps;letter-spacing:.12em;color:var(--ash)"
 				>Devanagari · IAST · meaning</span
 			>
 		</div>
