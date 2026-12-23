@@ -4,11 +4,12 @@
 
    <button class="theme" type="button" data-theme-toggle aria-pressed="false"
            aria-label="Switch to night reading">
-     <span class="sw" aria-hidden="true"></span><span class="lbl">Night</span>
+     <svg class="ic moon">…</svg><svg class="ic sun">…</svg><span class="lbl">Night</span>
    </button>
 
    The pre-paint script that applies the stored choice lives inline in <head>
    (see the templates); this file only handles the interaction.
+   pothi.css shows the moon by day and the sun by night.
    ========================================================================== */
 (function () {
   var root = document.documentElement;
