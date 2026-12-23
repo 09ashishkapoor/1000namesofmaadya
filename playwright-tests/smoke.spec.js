@@ -154,6 +154,37 @@ test("the night-reading control toggles and persists across pages", async ({ pag
 	await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "true");
 });
 
+test("fonts come from this site and really load", async ({ page }) => {
+	const external = [];
+	page.on("request", (request) => {
+		if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) external.push(request.url());
+	});
+	await gotoHome(page);
+	expect(external).toEqual([]);
+	const loaded = await page.evaluate(() =>
+		[...document.fonts].filter((face) => face.status === "loaded").map((face) => `${face.family.replace(/"/g, "")} ${face.style}`),
+	);
+	expect(loaded).toEqual(expect.arrayContaining(["Crimson Pro normal", "Crimson Pro italic", "Tiro Devanagari Sanskrit normal"]));
+});
+
+test("the reader sets note headings apart, on the first set and after turning the page", async ({ page }) => {
+	await openReader(page);
+	const note = page.locator("#page .page-elab");
+	await expect(note.locator("h3").first()).toHaveText("The Shmashāna as a Symbol");
+	await expect(note.locator("p").last()).toHaveText(/[.!?]["”’')]*$/);
+	await page.locator("#next").click();
+	await expect(page.locator("#set-no")).toHaveText("02");
+	await expect(note.locator("p").first()).not.toBeEmpty();
+	await expect(note.locator("p").last()).toHaveText(/[.!?]["”’')]*$/);
+});
+
+test("phones see the open-the-book link and the PDF link without scrolling", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 664 });
+	await gotoHome(page);
+	await expect(page.locator(".cover-copy a.open")).toBeInViewport({ ratio: 1 });
+	await expect(page.locator(".bar nav").getByRole("link", { name: "PDF" })).toBeInViewport({ ratio: 1 });
+});
+
 test("the alias line keeps the space before an inline tag", async ({ page }) => {
 	await gotoHome(page);
 	await expect(page.locator(".cover-copy")).toContainText("the Adya Kali Sahasranamavali,");

@@ -1,4 +1,5 @@
 ---
+import Fonts from '../components/Fonts.astro';
 // Shared layout for every page except the reader at /.
 // Head (SEO, schema, social) is unchanged; the chrome is the Pothi system:
 // one stylesheet, the running head, the colophon, the night-reading control.
@@ -34,8 +35,6 @@ const {
 
 const siteName = 'Adya Mahakali 1000 Names';
 const ogImage = 'https://1000namesofmakali.com/og-share.jpg';
-const fontHref =
-	'https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Serif+Devanagari:wght@400;600&display=swap';
 ---
 
 <!doctype html>
@@ -83,10 +82,7 @@ const fontHref =
 		<link rel="manifest" href="/site.webmanifest" />
 
 		<meta name="color-scheme" content="light dark" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link rel="preload" href={fontHref} as="style" onload="this.onload=null;this.rel='stylesheet'" />
-		<noscript><link href={fontHref} rel="stylesheet" /></noscript>
+		<Fonts />
 		<link rel="stylesheet" href="/pothi.css" />
 
 		<script is:inline>

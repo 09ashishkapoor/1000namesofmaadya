@@ -51,7 +51,9 @@ const secondaries = page.variants.filter(
 );
 const alsoSpelled = Array.from(new Set(secondaries)).slice(0, 4);
 
-const siteTitleWithSource = `${page.spelling_common} (${page.spelling_site}) — Meaning in the 1000 Names of Maa Kali`;
+// Two names share a spelling with another name; their number keeps the titles distinct.
+const sharedSpelling = /-\d+$/.test(page.slug) ? `, name ${page.primaryNumber}` : '';
+const siteTitleWithSource = `${page.spelling_common} (${page.spelling_site}${sharedSpelling}) — Meaning in the 1000 Names of Maa Kali`;
 const title =
 	siteTitleWithSource.length <= 120
 		? siteTitleWithSource
@@ -225,9 +227,13 @@ const pageSchema = {
 						</h3>
 					)}
 					<p class="entry-meaning">Meaning — {occurrence.entry.english_one_line}</p>
-					{occurrence.entry.english_elaboration_paragraphs.map((paragraph, index) => (
-						<p class={index === 0 ? 'lede drop' : undefined}>{paragraph}</p>
-					))}
+					{occurrence.entry.english_elaboration_blocks.map((block, index, blocks) =>
+						block.heading ? (
+							<h3>{block.text}</h3>
+						) : (
+							<p class={index === blocks.findIndex((b) => !b.heading) ? 'lede drop' : undefined}>{block.text}</p>
+						),
+					)}
 					<p class="entry-meta">
 						Position {occurrence.number} of {totalNames} ·{' '}
 						<a class="u" href={occurrence.range.path}>Browse range {occurrence.range.label}</a>

@@ -7,6 +7,14 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=2592000, immutable
 
+# The pages.dev copy duplicates the real domain; keep it out of search.
+https://1000namesofmaadya.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Fonts: filenames are stable, so cache hard. Bump the name if a font changes.
+/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
 # Cache rules for static assets to improve CDN performance
 /pothi.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
