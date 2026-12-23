@@ -3,6 +3,7 @@ import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import ForeEdge from '../../components/ForeEdge.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
+import { nameTitle } from '../../lib/nameTitle.mjs';
 
 export function getStaticPaths() {
 	const { ranges, namePages } = getStaticNamesData();
@@ -51,13 +52,7 @@ const secondaries = page.variants.filter(
 );
 const alsoSpelled = Array.from(new Set(secondaries)).slice(0, 4);
 
-// Two names share a spelling with another name; their number keeps the titles distinct.
-const sharedSpelling = /-\d+$/.test(page.slug) ? `, name ${page.primaryNumber}` : '';
-const siteTitleWithSource = `${page.spelling_common} (${page.spelling_site}${sharedSpelling}) — Meaning in the 1000 Names of Maa Kali`;
-const title =
-	siteTitleWithSource.length <= 120
-		? siteTitleWithSource
-		: `${page.spelling_common} — Meaning in the 1000 Names of Maa Kali`;
+const title = nameTitle(page);
 
 function truncate(text, maxLength = 158) {
 	if (text.length <= maxLength) {
@@ -127,7 +122,7 @@ const pageSchema = {
 		{
 			'@type': 'Article',
 			'@id': `${canonical}#article`,
-			headline: `${page.spelling_common} — Meaning in the 1000 Names of Maa Kali`,
+			headline: title,
 			description,
 			url: canonical,
 			inLanguage: 'en',

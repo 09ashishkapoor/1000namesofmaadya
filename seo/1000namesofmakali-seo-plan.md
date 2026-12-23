@@ -28,7 +28,7 @@ Audited 2026-11-06. Content is complete; the problem is that almost nothing on t
 
 ### 1. Claim the long tail (biggest win, highest effort)
 - [ ] Generate **one page per name**: `/names/smasanakalika/`
-  - Title: `Smasanakalika (SHHMASHHANA KALIKA) — Meaning in the 1000 Names of Maa Kali`
+  - Title: `Kali Meaning: Name 2 of the 1000 Names of Maa Kali` (max 60 characters; shorter endings for long names, see `src/lib/nameTitle.mjs`; replaced the longer format on 2026-12-23)
   - H1 with common spelling; body includes Devanagari, meaning, alternate spellings, name number, prev/next, link to its range page and hub
   - Schema: `Article`/`DefinedTerm` + `BreadcrumbList`
 - [ ] Add an "Also spelled" block to every name with the 2–4 romanizations people actually type (Smasanakalika / Shmashana Kalika / Śmaśānakālikā)
