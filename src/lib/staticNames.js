@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { splitNote } from "./noteText.mjs";
 
 const SITE_URL = "https://1000namesofmakali.com";
 const MANIFEST_PATH = join(process.cwd(), "public", "data_manifest.json");
@@ -7,17 +8,6 @@ const MAPPING_PATH = join(process.cwd(), "src", "data", "name-mapping.json");
 
 let cachedStaticNamesData = null;
 let cachedNameMapping = null;
-
-function splitIntoParagraphs(value) {
-	if (typeof value !== "string") {
-		return [];
-	}
-
-	return value
-		.split(/\r?\n\s*\r?\n+/)
-		.map((paragraph) => paragraph.trim())
-		.filter(Boolean);
-}
 
 function loadDataManifest() {
 	const manifestText = readFileSync(MANIFEST_PATH, "utf8");
@@ -62,9 +52,7 @@ function enrichEntry(entry) {
 	return {
 		...entry,
 		index: Number(entry.index),
-		english_elaboration_paragraphs: splitIntoParagraphs(
-			entry.english_elaboration,
-		),
+		english_elaboration_blocks: splitNote(entry.english_elaboration),
 	};
 }
 
@@ -153,7 +141,7 @@ export function getStaticNamesData() {
 			canonical: `${SITE_URL}/names/`,
 			title: "Adya Mahakali 1000 Names by Range | 1000 Names of Maa Kali",
 			description:
-				"Browse all 1072 Adya Mahakali names in crawlable static ranges with direct links to each English name and meaning.",
+				"Browse all 1,072 names of Maa Kali in 11 ranges, each with its English meaning, Devanagari, and transliteration. Free to read, with a page for every name.",
 		},
 		ranges: rangesWithMetadata,
 	};
@@ -179,5 +167,3 @@ export function getRangeNavigation(slug) {
 		next: ranges[currentIndex + 1] ?? null,
 	};
 }
-
-export { splitIntoParagraphs };

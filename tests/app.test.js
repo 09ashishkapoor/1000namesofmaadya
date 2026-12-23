@@ -15,7 +15,7 @@ const BOOT = {
 			common: "Shmashana Kalika",
 			slug: "shmashana-kalika",
 			one: "The Dark-bodied Goddess of the Cremation Ground.",
-			elab: "The name Shhmashhana Kalika is a powerful compound.",
+			elab: [{ heading: false, text: "The name Shhmashhana Kalika is a powerful compound." }],
 		},
 	],
 };
@@ -100,18 +100,33 @@ function testPadUsesTwoDigits() {
 	assert.strictEqual(reader.pad(1072), "1072");
 }
 
-function testShortenCutsOnWordBoundary() {
+function testExcerptKeepsHeadingsAndWholeSentences() {
 	const { reader } = loadReader();
-	const short = "A short note.";
-	assert.strictEqual(reader.shorten(short), short);
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+	assert.deepStrictEqual(plain(reader.excerptNote("A short note.")), [{ heading: false, text: "A short note." }]);
+	assert.deepStrictEqual(plain(reader.excerptNote("Opening line.\n\nA Heading\nFirst one. Second one is longer.", 25)), [
+		{ heading: false, text: "Opening line." },
+		{ heading: true, text: "A Heading" },
+		{ heading: false, text: "First one." },
+	]);
+	assert.ok(reader.excerptNote(`${"word ".repeat(400)}end`)[0].text.endsWith("…"), "a sentence too long to fit is marked as cut");
+}
 
-	const long = `${"word ".repeat(400)}end`;
-	const cut = reader.shorten(long);
-	assert.ok(cut.length <= 641, "shortened elaboration stays near the limit");
-	assert.ok(cut.endsWith("…"), "shortened elaboration is marked with an ellipsis");
-	const kept = cut.slice(0, -1);
-	assert.ok(long.startsWith(kept), "the kept text is a prefix of the original");
-	assert.ok(/[\s,;:]/.test(long[kept.length]), "the cut lands on a word boundary, not inside a word");
+async function testExcerptsReadCleanlyForEveryName() {
+	const { reader } = loadReader();
+	const { excerptNote, splitNote } = await import("../src/lib/noteText.mjs");
+	for (let file = 1; file <= 6; file += 1) {
+		const entries = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", `data_chunk_${file}.json`), "utf8"));
+		for (const entry of entries) {
+			const note = entry.english_elaboration;
+			const excerpt = excerptNote(note);
+			assert.strictEqual(JSON.stringify(reader.excerptNote(note)), JSON.stringify(excerpt), `name ${entry.index}: browser and server agree`);
+			assert.strictEqual(JSON.stringify(reader.splitNote(note)), JSON.stringify(splitNote(note)));
+			const last = excerpt[excerpt.length - 1];
+			assert.ok(!last.heading && /[.!?]["”’')]*$/.test(last.text), `name ${entry.index} ends on a full sentence: ${last.text.slice(-60)}`);
+			assert.strictEqual(splitNote(note).map((block) => block.text).join("").replace(/\s/g, ""), note.replace(/\s/g, ""), `name ${entry.index} loses no text`);
+		}
+	}
 }
 
 function testSetRangesCoverAllNames() {
@@ -143,7 +158,7 @@ function testBuildSetNamesMergesSpellingAndMeaning() {
 	assert.strictEqual(names[1].iast, "Kālī", "IAST comes from the spelling mapping");
 	assert.strictEqual(names[0].one, "One.", "the one-line meaning comes from the chunk");
 	assert.strictEqual(names[0].slug, "shmashana-kalika", "the page slug comes from the mapping");
-	assert.strictEqual(names[0].elab, "Long note.");
+	assert.strictEqual(names[0].elab[0].text, "Long note.");
 	assert.strictEqual(names[2].one, "", "names beyond the loaded chunk render empty rather than guessed text");
 }
 
@@ -202,7 +217,7 @@ testAssetUrlsUseVersionQuery();
 testAssetUrlsWithoutVersion();
 testNormalizeIsAccentInsensitive();
 testPadUsesTwoDigits();
-testShortenCutsOnWordBoundary();
+testExcerptKeepsHeadingsAndWholeSentences();
 testSetRangesCoverAllNames();
 testBuildSetNamesMergesSpellingAndMeaning();
 testReadableErrorMessages();
@@ -210,4 +225,9 @@ testStatusWritesTextAndErrorClass();
 testReaderBootstrapsFromServerPayload();
 testSelectNameIgnoresOutOfRange();
 
-console.log("app.js reader tests passed");
+testExcerptsReadCleanlyForEveryName()
+	.then(() => console.log("app.js reader tests passed"))
+	.catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});

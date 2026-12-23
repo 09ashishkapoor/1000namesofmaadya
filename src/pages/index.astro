@@ -1,4 +1,6 @@
 ---
+import Fonts from '../components/Fonts.astro';
+import { excerptNote } from '../lib/noteText.mjs';
 // Adya Mahakali Sahasranama — the reader.
 // The first set of eleven is rendered at build time from src/data/name-mapping.json
 // (Devanagari, IAST, common spelling, page slug) joined with the meaning data in
@@ -40,12 +42,6 @@ const firstChunkEntries = JSON.parse(
 	readFileSync(join(process.cwd(), 'public', 'data_chunk_1.json'), 'utf8'),
 );
 
-function shorten(text, limit = 640) {
-	if (typeof text !== 'string') return '';
-	if (text.length <= limit) return text;
-	return `${text.slice(0, limit).replace(/[\s,;:]\S*$/, '')}…`;
-}
-
 // The first set of eleven: spelling forms from the mapping, meaning from the chunk.
 const firstSet = firstChunkEntries.slice(0, SET_SIZE).map((entry) => {
 	const row = mappingByNumber.get(Number(entry.index));
@@ -56,7 +52,7 @@ const firstSet = firstChunkEntries.slice(0, SET_SIZE).map((entry) => {
 		common: row?.spelling_common ?? entry.english_name,
 		slug: row?.page_slug ?? null,
 		one: entry.english_one_line,
-		elab: shorten(entry.english_elaboration),
+		elab: excerptNote(entry.english_elaboration),
 	};
 });
 const leadName = firstSet[0];
@@ -69,8 +65,6 @@ const readerBoot = {
 	names: firstSet,
 };
 
-const fontHref =
-	'https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Serif+Devanagari:wght@400;600&display=swap';
 
 const whyReasons = [
 	{
@@ -379,10 +373,7 @@ const whyReasons = [
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#faf3e3" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link rel="preload" href={fontHref} as="style" onload="this.onload=null;this.rel='stylesheet'" />
-		<noscript><link href={fontHref} rel="stylesheet" /></noscript>
+		<Fonts />
 		<link rel="stylesheet" href={versionedAsset('/pothi.css')} />
 
 		<!-- Night reading: apply the stored choice before first paint (no flash) -->
@@ -533,7 +524,9 @@ const whyReasons = [
 						<p class="page-iast">{leadName.iast}</p>
 						<p class="page-one">{leadName.one}</p>
 						<div class="page-rule"></div>
-						<p class="page-elab">{leadName.elab}</p>
+						<div class="page-elab">
+							{leadName.elab.map((block) => (block.heading ? <h3>{block.text}</h3> : <p>{block.text}</p>))}
+						</div>
 						<div class="page-foot">
 							<a class="u src" href={leadName.slug ? `/names/${leadName.slug}/` : '/names/'}>Read the full note</a>
 							<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
