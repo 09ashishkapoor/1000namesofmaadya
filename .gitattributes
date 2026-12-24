@@ -3,3 +3,6 @@
 # keep the stylesheet LF in every working tree so the test measures the CSS that
 # is authored, not the platform's line endings.
 public/pothi.css text eol=lf
+
+# The recovered Hindi text is compared line by line when it is corrected.
+src/data/hindi/*.json text eol=lf

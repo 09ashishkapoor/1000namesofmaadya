@@ -1,6 +1,6 @@
 # Hindi project — the meaning layer, in Hindi
 
-**Status:** proposed, separate from the English SEO project · **Written:** 2026-11-21
+**Status:** step 1 done 2026-12-24, see [`hindi-recovery-report.md`](hindi-recovery-report.md); separate from the English SEO project · **Written:** 2026-11-21
 **Owner:** Ashish (Kaliputra) · **Related:** [`growth-plan.md`](growth-plan.md) (English SEO)
 
 This is the decision and build brief for bringing the Hindi meanings back. It is written to be picked up
@@ -130,7 +130,7 @@ Worker in front of the file. Do not build that now.
 
 ## 9. First three steps
 
-1. Recover and parse the Hindi elaborations; produce `src/data/hindi-names.json` + a validation report
-   (count, missing, duplicates).
+1. **Done 2026-12-24.** The text is in `src/data/hindi/`, one file per 100 names, and the findings are in
+   [`hindi-recovery-report.md`](hindi-recovery-report.md).
 2. Build `/hi/` + the 11 range pages with one-line meanings and hreflang.
 3. Submit the Hindi sitemap; watch GSC for 4–6 weeks before committing to per-name pages.
