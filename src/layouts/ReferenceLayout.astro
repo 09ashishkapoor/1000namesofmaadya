@@ -12,6 +12,8 @@ const versionJson = JSON.parse(
 	readFileSync(join(process.cwd(), 'public', 'version.json'), 'utf8'),
 );
 const siteVersion = versionJson.version || '1.0';
+// The browser keeps these files for an hour, so a new version needs a new URL.
+const assetVersion = encodeURIComponent(siteVersion);
 // The date the edition was built, not the day this page was compiled: the
 // footer should not claim every page changed on every deploy.
 const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
@@ -83,7 +85,7 @@ const ogImage = 'https://1000namesofmakali.com/og-share.jpg';
 
 		<meta name="color-scheme" content="light dark" />
 		<Fonts />
-		<link rel="stylesheet" href="/pothi.css" />
+		<link rel="stylesheet" href={`/pothi.css?v=${assetVersion}`} />
 
 		<script is:inline>
 			(function () {
@@ -110,7 +112,7 @@ const ogImage = 'https://1000namesofmakali.com/og-share.jpg';
 
 		<Colophon version={siteVersion} lastUpdated={lastUpdatedDisplay} label={colophonLabel} />
 
-		<script src="/pothi-theme.js" defer></script>
+		<script src={`/pothi-theme.js?v=${assetVersion}`} defer is:inline></script>
 		<script is:inline>
 			(function () {
 				var year = new Date().getFullYear();

@@ -1,16 +1,5 @@
 const { expect } = require("@playwright/test");
 
-const EXTERNAL_TELEMETRY_PATTERNS = [
-	"https://www.googletagmanager.com/**",
-	"https://www.google-analytics.com/**",
-];
-
-async function blockExternalTelemetry(page) {
-	for (const pattern of EXTERNAL_TELEMETRY_PATTERNS) {
-		await page.route(pattern, (route) => route.abort());
-	}
-}
-
 async function stubServiceWorker(page) {
 	await page.addInitScript(() => {
 		if (!navigator.serviceWorker) return;
@@ -45,7 +34,6 @@ async function disableMotionForStableTests(page) {
 }
 
 async function gotoHome(page) {
-	await blockExternalTelemetry(page);
 	await stubServiceWorker(page);
 	await page.goto("/", { waitUntil: "load" });
 	await disableMotionForStableTests(page);
@@ -62,7 +50,6 @@ async function openReader(page) {
 }
 
 module.exports = {
-	blockExternalTelemetry,
 	gotoHome,
 	openReader,
 	stubServiceWorker,
