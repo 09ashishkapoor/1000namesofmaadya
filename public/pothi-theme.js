@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Pothi — night-reading control
+   The Pothi - the running head's controls: night reading, then search
    One file, loaded by every template. Markup in the running head:
 
    <button class="theme" type="button" data-theme-toggle aria-pressed="false"
@@ -55,4 +55,23 @@
   }
 
   label();
+})();
+
+/* Search opens and submits without this script; it only moves the focus into
+   the box, and closes it again on Escape or a click elsewhere. */
+(function () {
+  var hunt = document.querySelector('.hunt');
+  if (!hunt) return;
+
+  hunt.addEventListener('toggle', function () {
+    if (hunt.open) hunt.querySelector('input').focus();
+  });
+  hunt.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !hunt.open) return;
+    hunt.open = false;
+    hunt.querySelector('summary').focus();
+  });
+  document.addEventListener('click', function (e) {
+    if (hunt.open && !hunt.contains(e.target)) hunt.open = false;
+  });
 })();

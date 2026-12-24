@@ -29,6 +29,7 @@
   var ELAB_LIMIT = 640;
   var FETCH_TIMEOUT_MS = 12000;
   var SEARCH_INDEX_PATH = '/search-index.json';
+  var PLACE_KEY = 'pothi-place';
 
   var state = {
     setIndex: 0,
@@ -60,6 +61,7 @@
     elements.mCount = byId('m-count');
     elements.footPage = byId('foot-page');
     elements.setNo = byId('set-no');
+    elements.resume = byId('resume');
     elements.prev = byId('prev');
     elements.next = byId('next');
     elements.toc = byId('toc');
@@ -437,6 +439,32 @@
     if (elements.footPage) elements.footPage.textContent = String(state.current + 1);
   }
 
+  /* ---------- the reader's place ----------
+     The number of the last name reached by reading: turning a set, or choosing
+     a name from the open one. Looking a name up in search does not move it.
+     It is kept only in this browser. */
+
+  function readPlace() {
+    try {
+      var number = Number(window.localStorage.getItem(PLACE_KEY));
+      return number >= 1 && number <= TOTAL_COUNT && number % 1 === 0 ? number : null;
+    } catch (error) {
+      return null; // storage is blocked
+    }
+  }
+
+  function savePlace() {
+    var number = currentNumber();
+    try {
+      window.localStorage.setItem(PLACE_KEY, String(number));
+    } catch (error) {
+      return; // storage is blocked: never promise a place that was not kept
+    }
+    if (!elements.resume) return;
+    elements.resume.querySelector('b').textContent = number.toLocaleString('en-US');
+    elements.resume.hidden = number === 1;
+  }
+
   /* ---------- interaction ---------- */
 
   function selectName(index) {
@@ -501,17 +529,18 @@
     });
   }
 
+  // Resolves to true once the set is open, or false if it did not change.
   function goToSet(nextIndex, openNumber) {
-    if (state.loading) return;
-    if (nextIndex < 0 || nextIndex >= TOTAL_SETS) return;
-    if (nextIndex === state.setIndex) return;
+    if (state.loading) return Promise.resolve(false);
+    if (nextIndex < 0 || nextIndex >= TOTAL_SETS) return Promise.resolve(false);
+    if (nextIndex === state.setIndex) return Promise.resolve(false);
 
     state.loading = true;
     if (elements.prev) elements.prev.disabled = true;
     if (elements.next) elements.next.disabled = true;
     setStatus('Loading set ' + pad(nextIndex + 1) + '…', false);
 
-    loadSet(nextIndex)
+    return loadSet(nextIndex)
       .then(function (names) {
         state.setIndex = nextIndex;
         state.names = names;
@@ -521,34 +550,57 @@
         exitSearch();
         renderChrome();
         renderPage();
+        return true;
       })
       .catch(function (error) {
         state.loading = false;
         renderChrome();
         setStatus(describeFailure(error), true);
+        return false;
       });
   }
 
-  function bindList(list, mobile) {
+  function turnTo(setIndex) {
+    goToSet(setIndex).then(function (turned) {
+      if (turned) savePlace();
+    });
+  }
+
+  // Bring the open name into view. Below 1080px it always sits under the list;
+  // above that it is out of view only after a long list of search results.
+  function showOpenName() {
+    if (!elements.page || !elements.page.scrollIntoView) return;
+    var stacked = window.matchMedia && window.matchMedia('(max-width: 1080px)').matches;
+    var top = elements.page.getBoundingClientRect().top;
+    if (stacked || top < 0 || top > window.innerHeight / 2) {
+      elements.page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Open a name wherever it is in the book, turning to its set if needed.
+  function openNumber(number) {
+    var index = indexOfNumber(number);
+    if (index >= 0) {
+      selectName(index);
+      showOpenName();
+      return Promise.resolve(true);
+    }
+    return goToSet(Math.floor((number - 1) / SET_SIZE), number).then(function (opened) {
+      if (opened) showOpenName();
+      return opened;
+    });
+  }
+
+  function bindList(list) {
     if (!list) return;
     list.addEventListener('click', function (event) {
       var button = event.target.closest ? event.target.closest('button[data-index]') : null;
       if (!button) return;
       var row = button.parentNode;
-      var number = Number(row && row.getAttribute('data-number'));
-      var index = indexOfNumber(number);
-      if (index < 0) {
-        // A search result from another set: turn there and open the name.
-        var targetSet = Math.floor((number - 1) / SET_SIZE);
-        if (targetSet >= 0 && targetSet < TOTAL_SETS) goToSet(targetSet, number);
-        return;
-      }
-      selectName(index);
-      if (mobile && window.matchMedia && window.matchMedia('(max-width: 1080px)').matches) {
-        if (elements.page && elements.page.scrollIntoView) {
-          elements.page.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+      var reading = !state.searchMode;
+      openNumber(Number(row.getAttribute('data-number'))).then(function (opened) {
+        if (opened && reading) savePlace();
+      });
     });
   }
 
@@ -561,18 +613,25 @@
     if (state.names.length < SET_SIZE) {
       if (elements.next) elements.next.disabled = true;
     }
-    bindList(elements.toc, false);
-    bindList(elements.mlist, true);
+    bindList(elements.toc);
+    bindList(elements.mlist);
     if (elements.q) elements.q.addEventListener('input', function () { handleSearch(elements.q); });
     if (elements.mq) elements.mq.addEventListener('input', function () { handleSearch(elements.mq); });
     if (elements.prev) {
       elements.prev.addEventListener('click', function () {
-        goToSet(state.setIndex - 1);
+        turnTo(state.setIndex - 1);
       });
     }
     if (elements.next) {
       elements.next.addEventListener('click', function () {
-        goToSet(state.setIndex + 1);
+        turnTo(state.setIndex + 1);
+      });
+    }
+    // The link itself scrolls to the reader; this opens the name there.
+    if (elements.resume) {
+      elements.resume.addEventListener('click', function () {
+        var place = readPlace();
+        if (place) openNumber(place);
       });
     }
 
@@ -610,6 +669,8 @@
     buildSetNames: buildSetNames,
     rangeForSet: rangeForSet,
     goToSet: goToSet,
+    readPlace: readPlace,
+    savePlace: savePlace,
     selectName: selectName,
     setStatus: setStatus,
   };

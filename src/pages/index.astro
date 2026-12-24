@@ -423,7 +423,21 @@ const whyReasons = [
 						The text is arranged in sets of eleven so it is easier to read slowly. Open the book anywhere; the
 						names are read as they are written, with the <em>transliteration and meaning</em> beside them.
 					</p>
-					<a class="open" href="#read">Open the book <span class="ar" aria-hidden="true">→</span></a>
+					<div class="ways-in">
+						<a class="open" href="#read">Open the book <span class="ar" aria-hidden="true">→</span></a>
+						<a class="resume" id="resume" href="#read" hidden>Continue from name <b></b></a>
+						<!-- Shown before first paint, so the cover never shifts. public/app.js keeps it up to date. -->
+						<script is:inline define:vars={{ totalCount }}>
+							try {
+								var place = Number(localStorage.getItem('pothi-place'));
+								if (place > 1 && place <= totalCount && place % 1 === 0) {
+									var resume = document.getElementById('resume');
+									resume.querySelector('b').textContent = place.toLocaleString('en-US');
+									resume.hidden = false;
+								}
+							} catch (e) {}
+						</script>
+					</div>
 					<p class="small">
 						Also known as <strong>Adya Kali Sahasranama</strong>, the
 						<strong>Adya Kali Sahasranamavali</strong>, or the 1,000 names of Maa Kali.

@@ -72,6 +72,9 @@ function loadTheme({ stored = null, systemDark = false } = {}) {
 			querySelectorAll() {
 				return [button];
 			},
+			querySelector() {
+				return null;
+			},
 		},
 		window: {
 			matchMedia() {

@@ -1,5 +1,5 @@
 ---
-// The Pothi running head: brand, site nav, night-reading control.
+// The Pothi running head: brand, site nav, search, night-reading control.
 // Every page opens with this and closes with Colophon.astro — that is what
 // makes the site read as one book.
 const path = Astro.url.pathname;
@@ -32,6 +32,26 @@ function isCurrent(href) {
 			</a>
 		))}
 	</nav>
+	<!-- A plain form to the reader's own search, so it works without JavaScript. -->
+	<details class="hunt">
+		<summary aria-label="Search the names">
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+				<circle cx="11" cy="11" r="7" />
+				<path d="m21 21-4.9-4.9" />
+			</svg>
+		</summary>
+		<form action="/#read" method="get" role="search">
+			<input
+				type="search"
+				name="q"
+				placeholder="a name or a meaning"
+				aria-label="Search all 1,072 names"
+				autocomplete="off"
+				required
+			/>
+			<button type="submit">Search</button>
+		</form>
+	</details>
 	<button
 		class="theme"
 		type="button"
