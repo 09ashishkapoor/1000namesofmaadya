@@ -348,3 +348,107 @@ test("an unknown URL answers with the real 404 page", async ({ page, request }) 
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
 	await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 });
+
+test("the cover offers no place to continue from on a first visit", async ({ page }) => {
+	await gotoHome(page);
+	await expect(page.locator("#resume")).toBeHidden();
+});
+
+test("the reader's place survives a reload, and looking a name up does not move it", async ({ page }) => {
+	await openReader(page);
+	await page.locator("#next").click();
+	await expect(page.locator("#head-range")).toHaveText("12–22");
+	await page.locator('#toc li[data-number="15"] button').click();
+	await expect(page.locator("#page .folio")).toHaveText("15");
+
+	// A lookup, then opening what it found, is not reading.
+	await page.locator("#q").fill("776");
+	await page.locator('#toc li[data-number="776"] button').click();
+	await expect(page.locator("#page .folio")).toHaveText("776");
+
+	await gotoHome(page);
+	await expect(page.locator("#page .folio")).toHaveText("01");
+	await expect(page.locator("#resume")).toHaveText("Continue from name 15");
+	await page.locator("#resume").click();
+	await expect(page.locator("#page .folio")).toHaveText("15");
+	await expect(page.locator("#head-range")).toHaveText("12–22");
+	await expect(page.locator("#read")).toBeInViewport();
+});
+
+test("a damaged saved place is ignored", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("pothi-place", "99999"));
+	await gotoHome(page);
+	await expect(page.locator("#resume")).toBeHidden();
+});
+
+test("the reader works when the browser blocks storage", async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "localStorage", {
+			get() {
+				throw new DOMException("blocked", "SecurityError");
+			},
+		});
+	});
+	await openReader(page);
+	await page.locator("#next").click();
+	await expect(page.locator("#head-range")).toHaveText("12–22");
+	await expect(page.locator("#resume")).toBeHidden();
+});
+
+for (const width of [1280, 320]) {
+	test(`any page can search the whole book at ${width}px`, async ({ page }) => {
+		await blockExternalTelemetry(page);
+		await page.setViewportSize({ width, height: 740 });
+		await page.goto("/names/kali/");
+		await page.locator(".hunt summary").click();
+		const box = page.locator(".hunt input");
+		await expect(box).toBeFocused();
+		const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+		expect(scroll).toBeLessThanOrEqual(0);
+
+		await page.keyboard.press("Escape");
+		await expect(box).toBeHidden();
+		await expect(page.locator(".hunt summary")).toBeFocused();
+
+		await page.keyboard.press("Enter");
+		await box.fill("lotus");
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/?q=lotus#read");
+		await expect(page.locator("#reader-status")).toContainText("across all 1,072 names");
+
+		// Choosing a result from another set shows that name, on a phone too.
+		const list = page.locator(width > 1080 ? "#toc" : "#m-list");
+		const result = list.locator("li").last();
+		const number = await result.getAttribute("data-number");
+		await result.locator("button").click();
+		await expect(page.locator("#page .folio")).toHaveText(number);
+		await expect(page.locator("#page .page-name")).toBeInViewport();
+	});
+}
+
+test("a name page links to names close in meaning", async ({ page }) => {
+	await blockExternalTelemetry(page);
+	await page.goto("/names/shmashana-kalika/");
+	const related = page.locator('section[aria-labelledby="related"] a');
+	await expect(related).toHaveCount(6);
+	await related.filter({ hasText: "Śmaśānavāsinī" }).click();
+	await expect(page).toHaveURL(/\/names\/shmashanavasini\/$/);
+});
+
+test("a name with no close match shows no related section", async ({ page }) => {
+	await blockExternalTelemetry(page);
+	await page.goto("/names/digambara/");
+	await expect(page.locator("#means")).toBeVisible();
+	await expect(page.locator("#related")).toHaveCount(0);
+});
+
+test("the name panel keeps its text inside on a small phone", async ({ page }) => {
+	await blockExternalTelemetry(page);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto("/names/shmashana-kalika/");
+	const overflow = await page.locator(".sheet .panel").evaluate((panel) => {
+		const edge = panel.getBoundingClientRect().right;
+		return [...panel.querySelectorAll("p, dl, dd, h2")].filter((node) => node.getBoundingClientRect().right > edge).length;
+	});
+	expect(overflow).toBe(0);
+});

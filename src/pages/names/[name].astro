@@ -4,6 +4,7 @@ import ForeEdge from '../../components/ForeEdge.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
 import { nameTitle } from '../../lib/nameTitle.mjs';
+import { relateNames } from '../../lib/relatedNames.mjs';
 
 export function getStaticPaths() {
 	const { ranges, namePages } = getStaticNamesData();
@@ -17,6 +18,9 @@ export function getStaticPaths() {
 		}
 	}
 
+	const pageBySlug = new Map(namePages.map((page) => [page.slug, page]));
+	const relatedSlugs = relateNames(namePages);
+
 	return namePages.map((page, index) => ({
 		params: { name: page.slug },
 		props: {
@@ -28,12 +32,13 @@ export function getStaticPaths() {
 			})),
 			previousPage: namePages[index - 1] ?? null,
 			nextPage: namePages[index + 1] ?? null,
+			relatedPages: relatedSlugs.get(page.slug).map((slug) => pageBySlug.get(slug)),
 			totalNames: ranges.reduce((total, range) => total + range.entries.length, 0),
 		},
 	}));
 }
 
-const { page, occurrences, previousPage, nextPage, totalNames } = Astro.props;
+const { page, occurrences, previousPage, nextPage, relatedPages, totalNames } = Astro.props;
 const { siteUrl } = getStaticNamesData();
 
 const canonical = `${siteUrl}/names/${page.slug}/`;
@@ -262,6 +267,28 @@ const pageSchema = {
 			)
 		}
 	</nav>
+
+	{
+		relatedPages.length > 0 && (
+			<section aria-labelledby="related">
+				<h2 class="sec" id="related"><span class="n" lang="sa">सम्बद्ध</span>Names close in meaning</h2>
+				<ul class="index-list index-cols">
+					{relatedPages.map((related) => (
+						<li>
+							<a class="nrow" href={`/names/${related.slug}/`}>
+								<span class="no">{related.primaryNumber}</span>
+								<span>
+									<span class="dev" lang="sa">{related.devanagari}</span>
+									<span class="iast">{related.iast}</span>
+									<span class="one">{related.meaning}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 
 	<div class="seealso" style="margin-top:clamp(28px,3.4vw,44px)">
 		<a class="tl" href={primaryRange.path}
