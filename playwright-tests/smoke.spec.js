@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { blockExternalTelemetry, gotoHome, openReader } = require("./helpers/site");
+const { gotoHome, openReader } = require("./helpers/site");
 
 const FIRST_NAME = "श्मशान कालिका";
 const SECOND_NAME = "काली";
@@ -191,7 +191,6 @@ test("the alias line keeps the space before an inline tag", async ({ page }) => 
 });
 
 test("the running head marks the current section", async ({ page }) => {
-	await blockExternalTelemetry(page);
 	await page.goto("/names/kali/", { waitUntil: "load" });
 	const current = page.locator(".bar nav a[aria-current]");
 	await expect(current).toHaveText("Names");
@@ -202,7 +201,6 @@ for (const path of ["/names/", "/108-names-of-kali/", "/about/"]) {
 	for (const width of [390, 760, 1280]) {
 		test(`the devotional image is never cropped on ${path} at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
-			await blockExternalTelemetry(page);
 			await page.goto(path, { waitUntil: "load" });
 			const image = page.locator(".page-figure img");
 			await image.scrollIntoViewIfNeeded();
@@ -213,7 +211,6 @@ for (const path of ["/names/", "/108-names-of-kali/", "/about/"]) {
 }
 
 test("the name number sits inside its panel, clear of the heading", async ({ page }) => {
-	await blockExternalTelemetry(page);
 	for (const width of [800, 1280]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto("/names/sadhaka-prachurananda-sampatti-sukha-dayini/", { waitUntil: "load" });
@@ -268,7 +265,6 @@ test.describe("no horizontal scroll", () => {
 		for (const path of ["/", "/names/kali/", "/names/1-100/", "/names/", "/108-names-of-kali/", "/about/", "/colophon/"]) {
 			test(`${path} at ${width}px`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 900 });
-				await blockExternalTelemetry(page);
 				await page.goto(path, { waitUntil: "load" });
 				const overflow = await page.evaluate(
 					() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -287,7 +283,6 @@ test.describe("the running head holds together", () => {
 	for (const width of [320, 360, 390, 412, 768, 844, 900, 901, 1280]) {
 		test(`no overlap or sideways scroll at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
-			await blockExternalTelemetry(page);
 			await page.goto("/", { waitUntil: "load" });
 			// Measure with the webfont settled: before the swap the fallback serif
 			// is wide enough to wrap the nav on a 320px screen for a frame.
@@ -397,7 +392,6 @@ test("the reader works when the browser blocks storage", async ({ page }) => {
 
 for (const width of [1280, 320]) {
 	test(`any page can search the whole book at ${width}px`, async ({ page }) => {
-		await blockExternalTelemetry(page);
 		await page.setViewportSize({ width, height: 740 });
 		await page.goto("/names/kali/");
 		await page.locator(".hunt summary").click();
@@ -427,7 +421,6 @@ for (const width of [1280, 320]) {
 }
 
 test("a name page links to names close in meaning", async ({ page }) => {
-	await blockExternalTelemetry(page);
 	await page.goto("/names/shmashana-kalika/");
 	const related = page.locator('section[aria-labelledby="related"] a');
 	await expect(related).toHaveCount(6);
@@ -436,14 +429,12 @@ test("a name page links to names close in meaning", async ({ page }) => {
 });
 
 test("a name with no close match shows no related section", async ({ page }) => {
-	await blockExternalTelemetry(page);
 	await page.goto("/names/digambara/");
 	await expect(page.locator("#means")).toBeVisible();
 	await expect(page.locator("#related")).toHaveCount(0);
 });
 
 test("the name panel keeps its text inside on a small phone", async ({ page }) => {
-	await blockExternalTelemetry(page);
 	await page.setViewportSize({ width: 320, height: 640 });
 	await page.goto("/names/shmashana-kalika/");
 	const overflow = await page.locator(".sheet .panel").evaluate((panel) => {
@@ -452,3 +443,16 @@ test("the name panel keeps its text inside on a small phone", async ({ page }) =
 	});
 	expect(overflow).toBe(0);
 });
+
+for (const path of ["/", "/names/kali/", "/kali-sahasranama-pdf/"]) {
+	test(`${path} contacts no other site and sets no cookies`, async ({ page, context, baseURL }) => {
+		const external = [];
+		page.on("request", (request) => {
+			const url = new URL(request.url());
+			if (/^https?:$/.test(url.protocol) && url.origin !== new URL(baseURL).origin) external.push(request.url());
+		});
+		await page.goto(path, { waitUntil: "networkidle" });
+		expect(external).toEqual([]);
+		expect(await context.cookies()).toEqual([]);
+	});
+}

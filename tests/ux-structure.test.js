@@ -56,7 +56,7 @@ function testLegacyStylesheetsAreGone() {
 }
 
 function testSingleStylesheetIsLinked() {
-	assertIncludes(layout, 'href="/pothi.css"', "the shared layout links the one Pothi stylesheet");
+	assertIncludes(layout, 'href={`/pothi.css?v=${assetVersion}`}', "the shared layout links the one Pothi stylesheet");
 	assertIncludes(readerPage, "versionedAsset('/pothi.css')", "the reader links the same stylesheet");
 	assertIncludes(pothiCss, "--cinnabar:", "the stylesheet carries the approved tokens");
 	assertIncludes(pothiCss, ':root[data-theme="night"]', "the stylesheet carries the night token set");
@@ -69,8 +69,8 @@ function testNightReadingIsOnEveryTemplate() {
 	assertIncludes(runningHead, "data-theme-toggle", "the running head component carries the night control");
 	assertIncludes(layout, "localStorage.getItem('pothi-theme')", "the layout applies the stored theme before paint");
 	assertIncludes(readerPage, "localStorage.getItem('pothi-theme')", "the reader applies the stored theme before paint");
-	assertIncludes(layout, 'src="/pothi-theme.js"', "the layout loads the shared control script");
-	assertIncludes(readerPage, 'src="/pothi-theme.js"', "the reader loads the shared control script");
+	assertIncludes(layout, 'src={`/pothi-theme.js?v=${assetVersion}`}', "the layout loads the shared control script");
+	assertIncludes(readerPage, "src={versionedAsset('/pothi-theme.js')}", "the reader loads the shared control script");
 	assertIncludes(themeJs, "localStorage.setItem", "the control remembers an explicit choice");
 	assertIncludes(themeJs, "prefers-color-scheme: dark", "the control follows the system while unset");
 	assertIncludes(themeJs, "aria-pressed", "the control exposes aria-pressed");

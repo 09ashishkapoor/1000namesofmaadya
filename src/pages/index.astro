@@ -94,37 +94,6 @@ const whyReasons = [
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<!-- Google tag (gtag.js) - Deferred to avoid blocking FCP/LCP -->
-		<script is:inline>
-			// Minimal inline config to defer gtag loading
-			window.dataLayer = window.dataLayer || [];
-			function gtag() {
-				dataLayer.push(arguments);
-			}
-			gtag('consent', 'default', { analytics_storage: 'granted' });
-		</script>
-		<!-- Load gtag asynchronously after page interactive (not render-blocking) -->
-		<script is:inline>
-			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', function () {
-					loadGoogleAnalytics();
-				});
-			} else {
-				loadGoogleAnalytics();
-			}
-
-			function loadGoogleAnalytics() {
-				const script = document.createElement('script');
-				script.async = true;
-				script.src = 'https://www.googletagmanager.com/gtag/js?id=G-RZK1GR4K8H';
-				document.head.appendChild(script);
-
-				// Config gtag after script loads
-				script.onload = function () {
-					gtag('config', 'G-RZK1GR4K8H', { send_page_view: true });
-				};
-			}
-		</script>
 		<script is:inline>
 			document.documentElement.lang = 'en';
 		</script>
@@ -710,7 +679,7 @@ const whyReasons = [
 			window.__READER_BOOT__ = readerBoot;
 		</script>
 		<script type="module" src={versionedAsset('/app.js')} is:inline></script>
-		<script src="/pothi-theme.js" defer></script>
+		<script src={versionedAsset('/pothi-theme.js')} defer is:inline></script>
 		<script is:inline>
 			if ('serviceWorker' in navigator) {
 				window.addEventListener('load', () => {
