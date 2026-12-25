@@ -3,8 +3,10 @@ import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import ForeEdge from '../../components/ForeEdge.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
+import { getThemes } from '../../lib/themes.mjs';
 
 const { hub, totalCount, ranges } = getStaticNamesData();
+const { groups } = getThemes();
 
 const hubSchema = {
   '@context': 'https://schema.org',
@@ -161,6 +163,20 @@ const enDash = (value) => String(value).replace(/-/g, '–');
 				</li>
 			))}
 		</ol>
+	</section>
+
+	<section aria-labelledby="themes-heading">
+		<h2 class="sec" id="themes-heading"><span class="n" lang="sa">भाव</span>Browse by theme</h2>
+		<p>The same names, grouped by what they mean.</p>
+		<div class="seealso">
+			{groups.map((group) => (
+				<a class="tl" href={`/themes/#${group.id}`}>
+					<span class="t">{group.title}</span>
+					<span class="d"></span>
+					<span class="p">{group.themes.length} themes</span>
+				</a>
+			))}
+		</div>
 	</section>
 
 	<section class="source-notes" aria-labelledby="hub-source-notes-heading">

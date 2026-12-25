@@ -22,7 +22,7 @@ test("the text size steps up, persists and returns to standard", async ({ page }
 	expect(await size()).toBeCloseTo(standard, 1);
 });
 
-for (const path of ["/", "/names/kali/", "/names/301-400/", "/108-names-of-kali/", "/kali-sahasranama-lyrics/", "/chant/", "/saved/"]) {
+for (const path of ["/", "/names/kali/", "/names/301-400/", "/108-names-of-kali/", "/kali-sahasranama-lyrics/", "/chant/", "/saved/", "/themes/", "/themes/rivers-mountains-and-living-things/"]) {
 	test(`the largest text fits a small phone: ${path}`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.addInitScript(() => {
@@ -399,7 +399,23 @@ test("the chanting view asks for the screen to stay on", async ({ page }) => {
 	await expect(page.locator("#chantAwake")).toBeVisible();
 });
 
-for (const path of ["/chant/", "/saved/", "/offline/"]) {
+test("a reader goes from a name to its theme and on to another name", async ({ page }) => {
+	await page.goto("/names/", { waitUntil: "load" });
+	await page.getByRole("link", { name: /Her tenderness/ }).click();
+	await expect(page.locator("#tenderness-heading")).toBeInViewport();
+	await page.locator("main").getByRole("link", { name: /Compassion and protection/ }).click();
+	await expect(page.locator("h1")).toHaveText("Compassion and protection");
+	await expect(page.locator(".bar nav a[aria-current]")).toHaveText("Names");
+
+	const rows = page.locator(".index-list .nrow");
+	await expect(page.locator(".page-kicker")).toContainText(`${await rows.count()} names`);
+	await rows.filter({ hasText: "The Bestower of Sorrow." }).click();
+	await expect(page.locator("main")).toContainText("Theme of this name");
+	await page.getByRole("region", { name: "Theme of this name" }).getByRole("link").click();
+	await expect(page).toHaveURL(/\/themes\/compassion-and-protection\/$/);
+});
+
+for (const path of ["/chant/", "/saved/", "/offline/", "/themes/", "/themes/self-born-flower/"]) {
 	for (const theme of ["day", "night"]) {
 		test(`${path} passes the accessibility scan by ${theme}`, async ({ page }) => {
 			await page.addInitScript((value) => {
