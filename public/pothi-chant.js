@@ -23,11 +23,15 @@
   var awake = document.getElementById("chantAwake");
   var meaningEl = document.getElementById("chantMeaning");
   var toggle = document.getElementById("chantMeaningToggle");
+  var planButton = document.getElementById("chantPlan");
+  var planDialog = document.getElementById("planDialog");
   var MEANING_KEY = "pothi-chant-meaning";
+  var PLAN_KEY = "pothi-chant-plan";
   var names = null;
   var meanings = null; // fetched only once a reader asks for them
   var showMeaning = false;
   var current = 1;
+  var plan = null; // { perDay, day, from, reached }, see "The daily plan"
 
   function valid(value) {
     var n = Number(value);
@@ -55,11 +59,94 @@
     prev.disabled = current === 1;
     next.disabled = current === TOTAL;
     restart.hidden = current === 1;
-    statusEl.textContent = current === TOTAL ? "This is the last of the 1,072 names." : "";
+    statusEl.textContent = message();
+    renderPlan();
     renderMeaning();
     fit();
     try { localStorage.setItem(KEY, String(current)); } catch (error) {}
   }
+
+  /* The daily plan. `from` is where today's names begin and `reached` the
+     furthest name turned to, one after another; jumping about does not count.
+     A new day goes on after the last name reached if the day was finished, and
+     from the name it stopped at if not, so missed days never pile up. */
+  function today() {
+    var now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("-");
+  }
+
+  function planEnd() {
+    return Math.min(plan.from + plan.perDay - 1, TOTAL);
+  }
+
+  function after(number) {
+    return number >= TOTAL ? 1 : number + 1;
+  }
+
+  function readPlan() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(PLAN_KEY));
+      if (saved && saved.perDay > 0 && valid(saved.from) && valid(saved.reached)) return saved;
+    } catch (error) {}
+    return null;
+  }
+
+  function savePlan() {
+    try {
+      if (plan) localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+      else localStorage.removeItem(PLAN_KEY);
+    } catch (error) {}
+  }
+
+  // True when a new day has begun and today's names have moved on.
+  function turnDay() {
+    if (!plan || plan.day === today()) return false;
+    var from = plan.reached >= planEnd() ? after(plan.reached) : plan.reached;
+    plan = { perDay: plan.perDay, day: today(), from: from, reached: from };
+    savePlan();
+    return true;
+  }
+
+  function startPlan(perDay, from) {
+    plan = { perDay: perDay, day: today(), from: from, reached: from };
+    savePlan();
+  }
+
+  function renderPlan() {
+    if (!plan) planButton.textContent = "Daily plan";
+    else {
+      var size = planEnd() - plan.from + 1;
+      planButton.textContent = "Today: " + Math.min(plan.reached - plan.from + 1, size) + " of " + size;
+    }
+  }
+
+  function message() {
+    if (plan && current === plan.reached && current >= planEnd()) {
+      return "Today's names are complete. Tomorrow begins at name " + after(plan.reached).toLocaleString("en-US") + ".";
+    }
+    return current === TOTAL ? "This is the last of the 1,072 names." : "";
+  }
+
+  planButton.addEventListener("click", function () {
+    if (!names) return;
+    document.getElementById("planFrom").textContent = current.toLocaleString("en-US");
+    document.getElementById("planStop").hidden = !plan;
+    planDialog.querySelectorAll(".plan-choices button").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(Boolean(plan) && plan.perDay === Number(button.value)));
+    });
+    planDialog.returnValue = "";
+    planDialog.showModal();
+  });
+
+  planDialog.addEventListener("close", function () {
+    var choice = planDialog.returnValue;
+    if (!choice) return;
+    if (choice === "none") {
+      plan = null;
+      savePlan();
+    } else if (!plan || plan.perDay !== Number(choice)) startPlan(Number(choice), current);
+    render();
+  });
 
   /* The meaning under the name: off until asked for, then remembered. */
   function renderMeaning() {
@@ -92,6 +179,10 @@
 
   function go(target) {
     if (!names || !valid(target) || target === current) return;
+    if (plan && target === current + 1 && current === plan.reached) {
+      plan.reached = target;
+      savePlan();
+    }
     current = target;
     render();
   }
@@ -99,6 +190,7 @@
   prev.addEventListener("click", function () { go(current - 1); });
   next.addEventListener("click", function () { go(current + 1); });
   restart.addEventListener("click", function () {
+    if (plan) startPlan(plan.perDay, 1);
     go(1);
     next.focus();
   });
@@ -135,7 +227,7 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target === input) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target === input || planDialog.open) return;
     var onControl = event.target.closest && event.target.closest("a, button");
     if (event.key === "ArrowRight" || event.key === "PageDown") go(current + 1);
     else if (event.key === "ArrowLeft" || event.key === "PageUp") go(current - 1);
@@ -155,7 +247,14 @@
       function () { awake.hidden = true; }
     );
   }
-  document.addEventListener("visibilitychange", stayAwake);
+  document.addEventListener("visibilitychange", function () {
+    stayAwake();
+    // A tab left open overnight: begin the new day's names.
+    if (names && document.visibilityState === "visible" && turnDay()) {
+      current = plan.from;
+      render();
+    }
+  });
   stayAwake();
 
   window.addEventListener("resize", fit);
@@ -178,7 +277,9 @@
         var asked = valid(new URLSearchParams(window.location.search).get("name"));
         var saved = 0;
         try { saved = valid(localStorage.getItem(KEY)); } catch (error) {}
-        current = asked || saved || 1;
+        plan = readPlan();
+        turnDay();
+        current = asked || (plan && plan.reached) || saved || 1;
         // A reload should return to the place reached, not to the name asked for.
         if (asked) window.history.replaceState(null, "", window.location.pathname);
         render();

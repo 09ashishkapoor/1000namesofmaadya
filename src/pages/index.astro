@@ -396,6 +396,24 @@ const whyReasons = [
 				</div>
 			</section>
 
+			<!-- Name of the day: filled in by public/app.js from the reader's own date -->
+			<style is:inline>
+				section.daily { min-height: 272px; margin: 0; padding: clamp(24px, 3.4vw, 40px) var(--edge); border-top: 1px solid var(--rule); background: var(--paper); text-align: center; }
+				.daily .page-kicker { margin: 0 0 6px; }
+				.daily .dev { font-family: var(--dev); font-size: calc(clamp(38px, 4.6vw, 60px) * var(--ts)); line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+				.daily .dev:hover { color: var(--cinnabar); }
+				.daily .page-iast { margin: 0 0 8px; }
+				.daily .page-one { max-width: 40ch; margin: 0 auto; text-wrap: balance; }
+			</style>
+			<section class="daily" id="daily" aria-labelledby="daily-title" hidden>
+				<h2 class="page-kicker" id="daily-title" style="border:0;padding:0;font-weight:400">Name of the day</h2>
+				<a class="dev" id="daily-name" lang="sa"></a>
+				<p class="page-iast" id="daily-iast"></p>
+				<p class="page-one" id="daily-one"></p>
+			</section>
+			<!-- Its room is kept from the start, so nothing moves when the name arrives. -->
+			<script is:inline>document.getElementById('daily').hidden = false;</script>
+
 			<!-- The spread: set list on the left leaf, the open name on the right -->
 			<section class="reader" id="read">
 				<div class="spread-head">

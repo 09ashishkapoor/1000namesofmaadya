@@ -242,6 +242,15 @@ async function testNameTitlesAreShortAndDistinct() {
 	}
 }
 
+function testEveryNameHasItsDay() {
+	const { reader } = loadReader();
+	const seen = new Set();
+	for (let day = 0; day < 1072; day += 1) seen.add(reader.numberOfDay(new Date(2027, 0, 1 + day, 12)));
+	assert.strictEqual(seen.size, 1072, "no name repeats until all have had their day");
+	assert.ok(seen.has(1) && seen.has(1072), "the first and last names are included");
+}
+
+testEveryNameHasItsDay();
 testExcerptsReadCleanlyForEveryName()
 	.then(testNameTitlesAreShortAndDistinct)
 	.then(() => console.log("app.js reader tests passed"))
