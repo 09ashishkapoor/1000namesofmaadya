@@ -64,10 +64,12 @@ jobs:
       - name: Build static output for link checking
         run: npm run build
 
+      # Our own addresses are checked in the build, not on the live site, so that a
+      # new page can pass before it is published and a removed one cannot.
       - name: Check README and sitemap links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --root-dir "${{ github.workspace }}" --verbose --no-progress README.md public/sitemap.xml
+          args: --root-dir "${{ github.workspace }}" --index-files index.html --remap "^https://1000namesofmakali\\.com(/.*)?$ file://${{ github.workspace }}/dist\$1" --verbose --no-progress README.md public/sitemap.xml
           token: ${{ secrets.GITHUB_TOKEN }}
           fail: true
 
