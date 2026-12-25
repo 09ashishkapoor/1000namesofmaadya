@@ -38,9 +38,10 @@ The site is static, fast, searchable, and open source. It requires no backend AP
 - **Mobile-first interface** with large touch targets and resilient text wrapping
 - **Design system documented in `design-demos/POTHI-SYSTEM.md`** (supersedes `PRODUCT.md`, `DESIGN.md` and `DESIGN.json`)
 - **Readable offline** after one visit, and installable: `src/pages/sw.js.js` generates the service worker, which keeps the whole text on the device
-- **Chanting view** at `/chant/` - one large name at a time by tap, swipe or key, with its own remembered place
+- **Chanting view** at `/chant/` - one large name at a time by tap, swipe or key, with its own remembered place and the meaning if wanted
 - **Text size** in three steps on every page, beside the night-reading control
 - **Saved names and sharing** without an account; the list stays in the reader's browser
+- **A share picture for every name** in `public/og/`, drawn by `npm run build:share-images`; run it after a name's Devanagari or IAST changes
 - **Validation baseline** with unit tests, Playwright smoke tests, accessibility checks, visual snapshots, and performance budgets
 - **Static deployment** suitable for Cloudflare Pages or any static host
 

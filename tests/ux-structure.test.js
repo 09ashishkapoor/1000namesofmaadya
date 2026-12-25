@@ -20,7 +20,7 @@ function walk(dir, extensions) {
 	});
 }
 
-const layout = read("src/layouts/ReferenceLayout.astro");
+const layout = read("src/layouts/ReferenceLayout.astro").replace(/\r\n/g, "\n");
 const readerPage = read("src/pages/index.astro");
 const namePage = read("src/pages/names/[name].astro");
 const rangePage = read("src/pages/names/[range].astro");
@@ -273,9 +273,12 @@ function testSocialShareCard() {
 			`${label} does not use the WebP photo for previews`,
 		);
 		assertIncludes(source, 'og:image:type" content="image/jpeg"', `${label} declares the image type`);
-		assertIncludes(source, 'og:image:width" content="1200"', `${label} declares the card width`);
-		assertIncludes(source, 'og:image:height" content="630"', `${label} declares the card height`);
 	});
+	assertIncludes(readerPage, 'og:image:width" content="1200"', "the reader declares the card width");
+	assertIncludes(readerPage, 'og:image:height" content="630"', "the reader declares the card height");
+	assertIncludes(layout, "width: 1200,\n\t\theight: 630,", "the shared layout knows the general card's size");
+	assertIncludes(layout, "content={String(shareImage.width)}", "the shared layout declares the card width");
+	assertIncludes(layout, "content={String(shareImage.height)}", "the shared layout declares the card height");
 }
 
 function testPersonalPagesStayOutOfSearch() {

@@ -199,6 +199,58 @@ for (const size of ["standard", "larger"]) {
 	});
 }
 
+test("the meaning shows while chanting only when asked for, and stays chosen", async ({ page }) => {
+	const requests = [];
+	page.on("request", (request) => requests.push(new URL(request.url()).pathname));
+	await openChant(page, "?name=2");
+	const meaning = page.locator("#chantMeaning");
+	const toggle = page.getByRole("button", { name: "Meaning" });
+	await expect(meaning).toBeHidden();
+	expect(requests).not.toContain("/search-index.json");
+	await toggle.click();
+	await expect(meaning).toHaveText("The Black Goddess, Ruler of Time.");
+	await page.locator("#chantNext").click();
+	await expect(meaning).toHaveText("The All-auspicious Dark Mother.");
+	await page.reload({ waitUntil: "networkidle" });
+	await expect(meaning).toHaveText("The All-auspicious Dark Mother.");
+	await expect(toggle).toHaveAttribute("aria-pressed", "true");
+	const { violations } = await new AxeBuilder({ page }).analyze();
+	expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+	await toggle.click();
+	await expect(meaning).toBeHidden();
+	await expect(page.locator("#chantNo")).toHaveValue("3");
+});
+
+test("chanting goes on when the meanings do not load", async ({ page }) => {
+	await page.route("**/search-index.json*", (route) => route.abort());
+	await openChant(page);
+	await page.getByRole("button", { name: "Meaning" }).click();
+	await expect(page.locator("#chantStatus")).toContainText("Could not load the meanings.");
+	await expect(page.getByRole("button", { name: "Meaning" })).toHaveAttribute("aria-pressed", "false");
+	await page.locator("#chantNext").click();
+	await expect(page.locator("#chantNo")).toHaveValue("2");
+});
+
+test("a shared name page carries its own picture, other pages the general one", async ({ page, request }) => {
+	const picture = () => page.locator('meta[property="og:image"]').getAttribute("content");
+	await page.goto("/names/kali/", { waitUntil: "load" });
+	expect(await picture()).toBe("https://1000namesofmakali.com/og/kali.jpg");
+	await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", await picture());
+	const response = await request.get(new URL(await picture()).pathname);
+	expect(response.headers()["content-type"]).toBe("image/jpeg");
+	const size = await page.evaluate(async () => {
+		const image = new Image();
+		image.src = "/og/kali.jpg";
+		await image.decode();
+		return [image.naturalWidth, image.naturalHeight].map(String);
+	});
+	for (const [index, side] of ["width", "height"].entries()) {
+		await expect(page.locator(`meta[property="og:image:${side}"]`)).toHaveAttribute("content", size[index]);
+	}
+	await page.goto("/names/1-100/", { waitUntil: "load" });
+	expect(await picture()).toBe("https://1000namesofmakali.com/og-share.jpg");
+});
+
 test("the chanting view asks for the screen to stay on", async ({ page }) => {
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, "wakeLock", { value: { request: async () => new EventTarget() } });

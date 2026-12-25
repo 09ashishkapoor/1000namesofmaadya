@@ -20,10 +20,13 @@ const first = ranges[0].entries[0];
 		<script src={assetUrl('/pothi-chant.js')} defer is:inline></script>
 	</Fragment>
 
-	<div class="chant" id="chant" data-index={assetUrl('/name-spine.json')} data-total={totalCount}>
+	<div class="chant" id="chant" data-index={assetUrl('/name-spine.json')} data-meanings={assetUrl('/search-index.json')} data-total={totalCount}>
 		<header class="chant-bar">
 			<a class="chant-back" href="/">← Reader</a>
-			<div class="tools"><ReadingTools /></div>
+			<div class="tools">
+				<button class="chant-toggle" type="button" id="chantMeaningToggle" aria-pressed="false">Meaning</button>
+				<ReadingTools />
+			</div>
 		</header>
 
 		<h1 class="sr">Chant the names of Maa Ādya Mahākālī</h1>
@@ -31,6 +34,7 @@ const first = ranges[0].entries[0];
 			<div aria-live="polite" aria-atomic="true">
 				<p class="chant-dev" id="chantDev" lang="sa">{first.devanagari}</p>
 				<p class="chant-iast" id="chantIast">{first.iast}</p>
+				<p class="chant-meaning" id="chantMeaning" hidden></p>
 			</div>
 		</div>
 
