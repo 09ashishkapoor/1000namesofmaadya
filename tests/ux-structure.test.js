@@ -299,6 +299,16 @@ function testSeoHygiene() {
 	);
 }
 
+function testTheEbookLinkIsSetInOnePlace() {
+	const holders = walk("src", [".astro", ".mjs", ".js"])
+		.filter((file) => fs.readFileSync(file, "utf8").includes("files.jaikhyapaparampara.com"))
+		.map((file) => path.basename(file));
+	assert.deepStrictEqual(holders, ["officialEbook.mjs"], "a new ebook version is one edit, not a hunt");
+	for (const page of [readerPage, read("src/pages/kali-sahasranama-pdf/index.astro")]) {
+		assertIncludes(page, "href={ebookUrl}", "the page links to the current ebook");
+	}
+}
+
 testLegacyStylesheetsAreGone();
 testSingleStylesheetIsLinked();
 testNightReadingIsOnEveryTemplate();
@@ -318,5 +328,6 @@ testStaticNamesPagesExposeSeoMarkers();
 testNameSpineMatchesTheMapping();
 testSocialShareCard();
 testSeoHygiene();
+testTheEbookLinkIsSetInOnePlace();
 
 console.log("ux structure tests passed");
