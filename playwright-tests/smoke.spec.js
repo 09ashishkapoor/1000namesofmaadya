@@ -262,7 +262,7 @@ test.describe("phone reader", () => {
 
 test.describe("no horizontal scroll", () => {
 	for (const width of [320, 375, 1440]) {
-		for (const path of ["/", "/names/kali/", "/names/1-100/", "/names/", "/108-names-of-kali/", "/about/", "/colophon/"]) {
+		for (const path of ["/", "/names/kali/", "/names/1-100/", "/names/", "/themes/", "/themes/beauty-and-adornment/", "/108-names-of-kali/", "/about/", "/colophon/"]) {
 			test(`${path} at ${width}px`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(path, { waitUntil: "load" });

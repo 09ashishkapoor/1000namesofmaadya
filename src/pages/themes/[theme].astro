@@ -1,0 +1,153 @@
+---
+import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { getStaticNamesData } from '../../lib/staticNames.js';
+import { getThemes } from '../../lib/themes.mjs';
+
+export function getStaticPaths() {
+	const { themes } = getThemes();
+	return themes.map((theme, index) => ({
+		params: { theme: theme.slug },
+		props: { theme, previous: themes[index - 1] ?? null, next: themes[index + 1] ?? null },
+	}));
+}
+
+const { theme, previous, next } = Astro.props;
+const { siteUrl } = getStaticNamesData();
+const { canonical, entries, group } = theme;
+const siblings = group.themes;
+const firstSentence = theme.intro.split(/(?<=\.)\s/)[0];
+const description = `${entries.length} names of Maa Kali in the theme "${theme.title}", with Devanagari, IAST and English meanings. ${firstSentence}`;
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'CollectionPage',
+			'@id': `${canonical}#webpage`,
+			name: theme.title,
+			description,
+			url: canonical,
+			inLanguage: 'en',
+			isPartOf: { '@id': `${siteUrl}/#website` },
+			mainEntity: { '@id': `${canonical}#itemlist` },
+		},
+		{
+			'@type': 'BreadcrumbList',
+			'@id': `${canonical}#breadcrumb`,
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+				{ '@type': 'ListItem', position: 2, name: 'Names hub', item: `${siteUrl}/names/` },
+				{ '@type': 'ListItem', position: 3, name: 'Themes', item: `${siteUrl}/themes/` },
+				{ '@type': 'ListItem', position: 4, name: theme.title, item: canonical },
+			],
+		},
+		{
+			'@type': 'ItemList',
+			'@id': `${canonical}#itemlist`,
+			name: theme.title,
+			numberOfItems: entries.length,
+			itemListElement: entries.map((entry, index) => ({
+				'@type': 'ListItem',
+				position: index + 1,
+				url: `${siteUrl}/names/${entry.page_slug}/`,
+				name: entry.english_name,
+			})),
+		},
+	],
+};
+---
+
+<ReferenceLayout
+	title={`${theme.title}: ${entries.length} Names of Maa Kali`}
+	description={description}
+	canonical={canonical}
+	schema={schema}
+	colophonLabel="The Pothi, theme page"
+>
+	<style is:inline>
+		.nrow .why { display: block; margin-top: 4px; font-style: italic; font-size: calc(15px * var(--ts)); line-height: 1.5; color: var(--ash); }
+		.pager .to { display: block; font-size: calc(19px * var(--ts)); color: var(--ink); }
+	</style>
+
+	<nav class="breadcrumbs" aria-label="Breadcrumb">
+		<ol>
+			<li><a href="/">Home</a></li>
+			<li><a href="/names/">Names hub</a></li>
+			<li><a href="/themes/">Themes</a></li>
+			<li><span aria-current="page">{theme.title}</span></li>
+		</ol>
+	</nav>
+
+	<p class="page-kicker">{group.title} · {entries.length} names</p>
+	<h1>{theme.title}</h1>
+
+	<div class="prose" style="margin-top:clamp(18px,2.4vw,26px)">
+		<p class="lede">{theme.intro}</p>
+	</div>
+
+	<section aria-labelledby="theme-names">
+		<h2 class="sec" id="theme-names"><span class="n" lang="sa">नाम</span>The names</h2>
+		<ol class="index-cols index-list">
+			{
+				entries.map((entry) => (
+					<li>
+						<a class="nrow" href={`/names/${entry.page_slug}/`}>
+							<span class="no">{String(entry.index).padStart(2, '0')}</span>
+							<span>
+								<span class="dev" lang="sa">
+									{entry.devanagari}
+								</span>
+								<span class="iast">{entry.iast}</span>
+								<span class="one">{entry.english_one_line}</span>
+								{entry.note && <span class="why">{entry.note}</span>}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+
+	<nav class="pager" aria-label="Theme navigation" style="margin-top:clamp(26px,3vw,40px)">
+		{
+			previous ? (
+				<a href={previous.path}>
+					<span class="lab">← Previous theme</span>
+					<span class="to">{previous.title}</span>
+				</a>
+			) : (
+				<span />
+			)
+		}
+		{
+			next ? (
+				<a href={next.path}>
+					<span class="lab">Next theme →</span>
+					<span class="to">{next.title}</span>
+				</a>
+			) : (
+				<span />
+			)
+		}
+	</nav>
+
+	<section aria-labelledby="more-themes">
+		<h2 class="sec" id="more-themes"><span class="n" lang="sa">{group.sanskrit}</span>More in {group.title}</h2>
+		<div class="seealso" style="border-top:0">
+			{
+				siblings
+					.filter((item) => item.slug !== theme.slug)
+					.map((item) => (
+						<a class="tl" href={item.path}>
+							<span class="t">{item.title}</span>
+							<span class="d" />
+							<span class="p">{item.entries.length} names</span>
+						</a>
+					))
+			}
+			<a class="tl" href="/themes/"
+				><span class="t">All themes</span><span class="d"></span><span class="p">index</span></a
+			>
+		</div>
+	</section>
+</ReferenceLayout>

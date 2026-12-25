@@ -17,7 +17,7 @@ const navItems = [
 ];
 
 function isCurrent(href) {
-	if (href === '/names/') return path === '/names/' || path.startsWith('/names/');
+	if (href === '/names/') return path.startsWith('/names/') || path.startsWith('/themes/');
 	return path === href || path.startsWith(href);
 }
 ---
