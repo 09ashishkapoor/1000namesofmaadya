@@ -119,6 +119,10 @@ async function testExcerptsReadCleanlyForEveryName() {
 		const entries = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", `data_chunk_${file}.json`), "utf8"));
 		for (const entry of entries) {
 			const note = entry.english_elaboration;
+			// "VÄ\u0081c" is "Vāc" saved with the wrong encoding; the leftover control character gives it away.
+			for (const text of [entry.english_name, entry.english_one_line, note]) {
+				assert.ok(!/[\u0080-\u009f\ufffd]/.test(text), `name ${entry.index} has a garbled character: ${text.slice(0, 60)}`);
+			}
 			const excerpt = excerptNote(note);
 			assert.strictEqual(JSON.stringify(reader.excerptNote(note)), JSON.stringify(excerpt), `name ${entry.index}: browser and server agree`);
 			assert.strictEqual(JSON.stringify(reader.splitNote(note)), JSON.stringify(splitNote(note)));
