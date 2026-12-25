@@ -291,7 +291,7 @@ const whyReasons = [
 						"name": "Where can I find Adya Mahakali 1000 names with meanings?",
 						"acceptedAnswer": {
 							"@type": "Answer",
-							"text": "You can read the interactive homepage reader or use the static names reference hub at https://1000namesofmakali.com/names/, which links to crawlable range pages for the full collection."
+							"text": "You can read the interactive homepage reader or use the static names reference hub at https://1000namesofmakali.com/names/, which links to range pages for the full collection."
 						}
 					},
 					{
@@ -499,22 +499,28 @@ const whyReasons = [
 						</div>
 					</div>
 
-					<div class="leaf-right" id="page" aria-live="polite">
-						<div class="page-eyebrow">
-							<span>Name {String(leadName.number).padStart(2, '0')} of {totalCount.toLocaleString('en-US')}</span>
-							<span><span lang="sa">अर्थ</span> · meaning</span>
+					<div class="leaf-right">
+						<div id="page" aria-live="polite">
+							<div class="page-eyebrow">
+								<span>Name {String(leadName.number).padStart(2, '0')} of {totalCount.toLocaleString('en-US')}</span>
+								<span><span lang="sa">अर्थ</span> · meaning</span>
+							</div>
+							<h2 class="page-name" lang="sa">{leadName.dev}</h2>
+							<p class="page-iast">{leadName.iast}</p>
+							<p class="page-one">{leadName.one}</p>
+							<div class="page-rule"></div>
+							<div class="page-elab">
+								{leadName.elab.map((block) => (block.heading ? <h3>{block.text}</h3> : <p>{block.text}</p>))}
+							</div>
+							<div class="page-foot">
+								<a class="u src" href={leadName.slug ? `/names/${leadName.slug}/` : '/names/'}>Read the full note</a>
+								<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
+							</div>
 						</div>
-						<h2 class="page-name" lang="sa">{leadName.dev}</h2>
-						<p class="page-iast">{leadName.iast}</p>
-						<p class="page-one">{leadName.one}</p>
-						<div class="page-rule"></div>
-						<div class="page-elab">
-							{leadName.elab.map((block) => (block.heading ? <h3>{block.text}</h3> : <p>{block.text}</p>))}
-						</div>
-						<div class="page-foot">
-							<a class="u src" href={leadName.slug ? `/names/${leadName.slug}/` : '/names/'}>Read the full note</a>
-							<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
-						</div>
+						<nav class="turn" aria-label="Previous and next name">
+							<button id="prev-name" type="button" disabled>← previous name</button>
+							<button id="next-name" type="button">next name →</button>
+						</nav>
 					</div>
 				</div>
 
@@ -657,7 +663,7 @@ const whyReasons = [
 							<p>
 								You can read the interactive homepage reader or use the <a href="/names/"
 									>static names reference hub</a
-								>, which links to crawlable range pages for the full collection.
+								>, which links to range pages for the full collection.
 							</p>
 						</div>
 						<div class="faq-item">

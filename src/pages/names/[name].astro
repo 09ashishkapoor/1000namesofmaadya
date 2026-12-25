@@ -171,8 +171,10 @@ const pageSchema = {
 	</nav>
 
 	<p class="page-kicker">Sahasranama {kickerLabel} of the 1,072 names</p>
-	<h1 class="dev-title" lang="sa">{page.devanagari}</h1>
-	<p class="iast-title">{page.iast}</p>
+	<h1 class="dev-title">
+		<span class="num" lang="sa">{page.devanagari}</span>
+		<span class="iast">{page.iast}</span>
+	</h1>
 	<p class="common-title">Also written {page.spelling_common}</p>
 
 	<div class="sheet" style="margin-top:clamp(22px,3vw,36px)">
@@ -189,9 +191,8 @@ const pageSchema = {
 						>, the 1,072-name devotional text to Maa Kali. {primaryOccurrence.entry.english_one_line}
 					</p>
 					<p class="panel-note">
-						Sanskrit names travel into English in several romanizations. This page keeps the common spelling,
-						the IAST form, and the source transliteration together so the same name is discoverable under each
-						spelling readers use.
+						Sanskrit names are written in English in several ways. The common spelling, the IAST form and the
+						source transliteration are listed here together.
 					</p>
 				</div>
 				<dl class="spellings">

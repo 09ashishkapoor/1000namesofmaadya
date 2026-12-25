@@ -64,6 +64,8 @@
     elements.resume = byId('resume');
     elements.prev = byId('prev');
     elements.next = byId('next');
+    elements.prevName = byId('prev-name');
+    elements.nextName = byId('next-name');
     elements.toc = byId('toc');
     elements.mlist = byId('m-list');
     elements.q = byId('q');
@@ -413,6 +415,9 @@
       elements.pageLink.setAttribute('href', name.slug ? '/names/' + name.slug + '/' : '/names/');
     }
     if (elements.footPage) elements.footPage.textContent = String(state.current + 1);
+    // Never disabled while a set loads: that would drop keyboard focus.
+    if (elements.prevName) elements.prevName.disabled = name.number <= 1;
+    if (elements.nextName) elements.nextName.disabled = name.number >= TOTAL_COUNT;
     selectButtons();
   }
 
@@ -591,6 +596,24 @@
     });
   }
 
+  // Read name by name, turning to the next set when this one ends.
+  function turnName(step) {
+    var number = currentNumber() + step;
+    if (state.loading || number < 1 || number > TOTAL_COUNT) return Promise.resolve(false);
+    if (state.searchMode) exitSearch();
+    var index = indexOfNumber(number);
+    if (index >= 0) selectName(index);
+    var opened = index >= 0 ? Promise.resolve(true) : goToSet(Math.floor((number - 1) / SET_SIZE), number);
+    return opened.then(function (turned) {
+      if (!turned) return false;
+      savePlace();
+      if (elements.page && elements.page.getBoundingClientRect().top < 0) {
+        elements.page.scrollIntoView({ block: 'start' });
+      }
+      return true;
+    });
+  }
+
   function bindList(list) {
     if (!list) return;
     list.addEventListener('click', function (event) {
@@ -627,6 +650,8 @@
         turnTo(state.setIndex + 1);
       });
     }
+    if (elements.prevName) elements.prevName.addEventListener('click', function () { turnName(-1); });
+    if (elements.nextName) elements.nextName.addEventListener('click', function () { turnName(1); });
     // The link itself scrolls to the reader; this opens the name there.
     if (elements.resume) {
       elements.resume.addEventListener('click', function () {
