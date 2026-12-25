@@ -6,6 +6,7 @@ import { assetUrl } from '../../lib/siteVersion.mjs';
 
 const { siteUrl, ranges, totalCount } = getStaticNamesData();
 const first = ranges[0].entries[0];
+const plans = [108, 54, 27, 11].map((perDay) => ({ perDay, days: Math.ceil(totalCount / perDay) }));
 ---
 
 <ReferenceLayout
@@ -57,12 +58,13 @@ const first = ranges[0].entries[0];
 					/>
 					<span>of {totalCount.toLocaleString('en-US')}</span>
 				</label>
-				<button type="button" id="chantNext">next →</button>
+				<button type="button" id="chantNext" disabled>next →</button>
 			</div>
 			<p class="chant-hint">
 				<span class="touch">Tap the name or swipe to go on.</span>
 				<span class="keys">Click the name, or press space or an arrow key, for the next one.</span>
 				<span id="chantAwake" hidden>The screen stays on.</span>
+				<button type="button" id="chantPlan">Daily plan</button>
 				<button type="button" id="chantRestart" hidden>Start from name 1</button>
 			</p>
 			<noscript>
@@ -71,5 +73,26 @@ const first = ranges[0].entries[0];
 				</p>
 			</noscript>
 		</div>
+
+		<dialog class="plan" id="planDialog" aria-labelledby="planTitle">
+			<form method="dialog">
+				<h2 id="planTitle">A daily plan</h2>
+				<p>
+					Chant a few names each day, beginning at name <b id="planFrom">1</b>. If you miss a day, the plan
+					waits where you stopped.
+				</p>
+				<div class="plan-choices">
+					{plans.map(({ perDay, days }) => (
+						<button value={perDay} aria-pressed="false">
+							<b>{perDay} a day</b> <span>all {totalCount.toLocaleString('en-US')} in {days} days</span>
+						</button>
+					))}
+				</div>
+				<p class="plan-close">
+					<button value="none" id="planStop" hidden>Stop the plan</button>
+					<button value="">Close</button>
+				</p>
+			</form>
+		</dialog>
 	</div>
 </ReferenceLayout>

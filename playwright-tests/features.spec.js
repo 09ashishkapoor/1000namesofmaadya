@@ -10,7 +10,7 @@ const openChant = async (page, query = "") => {
 test("the text size steps up, persists and returns to standard", async ({ page }) => {
 	await gotoHome(page);
 	const button = page.locator("[data-text-size]");
-	const size = () => page.locator(".page-one").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+	const size = () => page.locator("#page .page-one").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
 	const standard = await size();
 	await button.click();
 	expect(await size()).toBeCloseTo(standard * 1.2, 1);
@@ -171,6 +171,7 @@ test("the chanting view offers another try when the names do not load", async ({
 	await page.route("**/name-spine.json*", (route) => route.abort());
 	await openChant(page);
 	await expect(page.locator("#chantStatus")).toContainText("Could not load the names.");
+	await expect(page.locator("#chantNext")).toBeDisabled();
 	await page.unroute("**/name-spine.json*");
 	await page.getByRole("button", { name: "Try again" }).click();
 	await page.locator("#chantNext").click();
@@ -229,6 +230,145 @@ test("chanting goes on when the meanings do not load", async ({ page }) => {
 	await expect(page.getByRole("button", { name: "Meaning" })).toHaveAttribute("aria-pressed", "false");
 	await page.locator("#chantNext").click();
 	await expect(page.locator("#chantNo")).toHaveValue("2");
+});
+
+test.describe("the daily plan", () => {
+	const at = (iso) => new Date(`${iso}T09:00:00`);
+	const plan = (page) => page.locator("#chantPlan");
+	const number = (page) => page.locator("#chantNo");
+	const start = async (page, day, query) => {
+		await page.clock.setFixedTime(at(day));
+		await openChant(page, query);
+	};
+	const choose = async (page, label) => {
+		await plan(page).click();
+		await page.getByRole("dialog").getByRole("button", { name: label }).click();
+	};
+
+	test("counts today's names, says when they are done and goes on the next day", async ({ page }) => {
+		await start(page, "2027-01-01", "?name=5");
+		await expect(plan(page)).toHaveText("Daily plan");
+		await choose(page, /^11 a day/);
+		await expect(plan(page)).toHaveText("Today: 1 of 11");
+		for (let i = 0; i < 9; i += 1) await page.locator("#chantNext").click();
+		await expect(plan(page)).toHaveText("Today: 10 of 11");
+		await expect(page.locator("#chantStatus")).toBeEmpty();
+		await page.locator("#stage").click();
+		await expect(plan(page)).toHaveText("Today: 11 of 11");
+		await expect(page.locator("#chantStatus")).toHaveText("Today's names are complete. Tomorrow begins at name 16.");
+
+		await start(page, "2027-01-02", "");
+		await expect(number(page)).toHaveValue("16");
+		await expect(plan(page)).toHaveText("Today: 1 of 11");
+	});
+
+	test("missed days do not pile up", async ({ page }) => {
+		await start(page, "2027-01-01", "");
+		await choose(page, /^27 a day/);
+		for (let i = 0; i < 4; i += 1) await page.locator("#chantNext").click();
+		await start(page, "2027-01-09", "");
+		await expect(number(page)).toHaveValue("5");
+		await expect(plan(page)).toHaveText("Today: 1 of 27");
+	});
+
+	test("names chanted beyond the day's end are not asked for again", async ({ page }) => {
+		await start(page, "2027-01-01", "");
+		await choose(page, /^11 a day/);
+		for (let i = 0; i < 13; i += 1) await page.locator("#chantNext").click();
+		await expect(plan(page)).toHaveText("Today: 11 of 11");
+		await start(page, "2027-01-02", "");
+		await expect(number(page)).toHaveValue("15");
+	});
+
+	test("looking at another name does not move the plan", async ({ page }) => {
+		await start(page, "2027-01-01", "");
+		await choose(page, /^11 a day/);
+		await page.locator("#chantNext").click();
+		await start(page, "2027-01-01", "?name=500");
+		await page.locator("#chantNext").click();
+		await expect(number(page)).toHaveValue("501");
+		await expect(plan(page)).toHaveText("Today: 2 of 11");
+		await start(page, "2027-01-01", "");
+		await expect(number(page)).toHaveValue("2");
+	});
+
+	test("the last days end at the last name and a new round begins", async ({ page }) => {
+		await start(page, "2027-01-01", "?name=1070");
+		await choose(page, /^108 a day/);
+		await expect(plan(page)).toHaveText("Today: 1 of 3");
+		await page.locator("#chantNext").click();
+		await page.locator("#chantNext").click();
+		await expect(page.locator("#chantStatus")).toHaveText("Today's names are complete. Tomorrow begins at name 1.");
+		await start(page, "2027-01-02", "");
+		await expect(number(page)).toHaveValue("1");
+		await expect(plan(page)).toHaveText("Today: 1 of 108");
+	});
+
+	test("a tab left open overnight begins the new day", async ({ page }) => {
+		await start(page, "2027-01-01", "");
+		await choose(page, /^11 a day/);
+		await page.clock.setFixedTime(at("2027-01-02"));
+		await page.locator("#chantNext").click();
+		await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+		await expect(plan(page)).toHaveText("Today: 1 of 11");
+		await expect(number(page)).toHaveValue("2");
+	});
+
+	test("can be closed, stopped, and used without a mouse", async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await start(page, "2027-01-01", "");
+		await plan(page).focus();
+		await page.keyboard.press("Enter");
+		const { violations } = await new AxeBuilder({ page }).analyze();
+		expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+		await page.keyboard.press("ArrowRight");
+		await page.keyboard.press("Escape");
+		await expect(number(page)).toHaveValue("1");
+		await expect(plan(page)).toHaveText("Daily plan");
+		await expect(plan(page)).toBeFocused();
+		await choose(page, /^54 a day/);
+		await expect(plan(page)).toHaveText("Today: 1 of 54");
+		await choose(page, "Stop the plan");
+		await expect(plan(page)).toHaveText("Daily plan");
+	});
+});
+
+test("the name of the day follows the reader's own date", async ({ page }) => {
+	const seen = [];
+	for (const day of ["2027-01-01T00:05:00", "2027-01-01T23:55:00", "2027-01-02T00:05:00"]) {
+		await page.clock.setFixedTime(new Date(day));
+		await gotoHome(page);
+		await expect(page.locator("#daily-name")).not.toBeEmpty();
+		await expect(page.locator("#daily-one")).not.toBeEmpty();
+		seen.push(await page.locator("#daily-iast").textContent());
+	}
+	expect(seen[1]).toBe(seen[0]);
+	expect(seen[2]).not.toBe(seen[0]);
+	const iast = seen[2];
+	await page.locator("#daily-name").click();
+	await expect(page.locator("h1 .iast")).toHaveText(iast);
+});
+
+test("the name of the day keeps its room, and leaves when it cannot load", async ({ page }) => {
+	await page.route("**/search-index.json*", async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		await route.continue();
+	});
+	await page.goto("/", { waitUntil: "load" });
+	const top = () => page.locator("#read").evaluate((node) => Math.round(node.getBoundingClientRect().top + scrollY));
+	await page.evaluate(() => document.fonts.ready);
+	const before = await top();
+	await expect(page.locator("#daily-name")).not.toBeEmpty();
+	expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(60);
+	const gap = await page.evaluate(
+		() => document.getElementById("daily").getBoundingClientRect().top - document.querySelector(".cover").getBoundingClientRect().bottom,
+	);
+	expect(gap, "the band meets the cover").toBeCloseTo(0, 0);
+
+	await page.unroute("**/search-index.json*");
+	await page.route("**/search-index.json*", (route) => route.abort());
+	await page.reload({ waitUntil: "load" });
+	await expect(page.locator("#daily")).toBeHidden();
 });
 
 test("a shared name page carries its own picture, other pages the general one", async ({ page, request }) => {

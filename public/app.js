@@ -38,6 +38,7 @@
     spine: null,
     chunks: new Map(),
     loading: false,
+    opening: null, // the set being loaded, as a promise
     error: null,
     // Global search
     searchIndex: null,
@@ -62,6 +63,7 @@
     elements.footPage = byId('foot-page');
     elements.setNo = byId('set-no');
     elements.resume = byId('resume');
+    elements.daily = byId('daily');
     elements.prev = byId('prev');
     elements.next = byId('next');
     elements.prevName = byId('prev-name');
@@ -458,6 +460,33 @@
     if (elements.footPage) elements.footPage.textContent = String(state.current + 1);
   }
 
+  /* ---------- name of the day ----------
+     The same name for everyone on the same calendar date. The step shares no
+     factor with 1,072, so every name has its day before any comes round again. */
+
+  var DAILY_STEP = 389;
+
+  function numberOfDay(date) {
+    var day = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+    return ((day * DAILY_STEP) % TOTAL_COUNT) + 1;
+  }
+
+  function showNameOfDay() {
+    if (!elements.daily) return;
+    var number = numberOfDay(new Date());
+    if (elements.daily.getAttribute('data-number') === String(number)) return;
+    ensureSearchIndex().then(function (index) {
+      var name = index[number - 1].name;
+      elements.daily.setAttribute('data-number', String(number));
+      byId('daily-name').textContent = name.dev;
+      byId('daily-name').setAttribute('href', '/names/' + name.slug + '/');
+      byId('daily-iast').textContent = name.iast;
+      byId('daily-one').textContent = name.one;
+    }).catch(function () {
+      if (!elements.daily.getAttribute('data-number')) elements.daily.hidden = true;
+    });
+  }
+
   /* ---------- the reader's place ----------
      The number of the last name reached by reading: turning a set, or choosing
      a name from the open one. Looking a name up in search does not move it.
@@ -559,7 +588,7 @@
     if (elements.next) elements.next.disabled = true;
     setStatus('Loading set ' + pad(nextIndex + 1) + '…', false);
 
-    return loadSet(nextIndex)
+    state.opening = loadSet(nextIndex)
       .then(function (names) {
         state.setIndex = nextIndex;
         state.names = names;
@@ -577,6 +606,7 @@
         setStatus(describeFailure(error), true);
         return false;
       });
+    return state.opening;
   }
 
   function turnTo(setIndex) {
@@ -612,8 +642,14 @@
 
   // Read name by name, turning to the next set when this one ends.
   function turnName(step) {
+    // Pressed while a set is loading: turn from the name that opens.
+    if (state.loading) {
+      return state.opening.then(function (opened) {
+        return opened ? turnName(step) : false;
+      });
+    }
     var number = currentNumber() + step;
-    if (state.loading || number < 1 || number > TOTAL_COUNT) return Promise.resolve(false);
+    if (number < 1 || number > TOTAL_COUNT) return Promise.resolve(false);
     if (state.searchMode) exitSearch();
     var index = indexOfNumber(number);
     if (index >= 0) selectName(index);
@@ -674,6 +710,13 @@
       });
     }
 
+    // After the page itself has loaded; again when a tab left open is reopened.
+    if (elements.daily) {
+      if (document.readyState === 'complete') showNameOfDay();
+      else window.addEventListener('load', showNameOfDay);
+      document.addEventListener('visibilitychange', showNameOfDay);
+    }
+
     // Support /?q=... from the site's SearchAction structured data.
     if (window.location && typeof URLSearchParams !== 'undefined') {
       var deepQuery = new URLSearchParams(window.location.search || '').get('q');
@@ -707,6 +750,7 @@
     exitSearch: exitSearch,
     buildSetNames: buildSetNames,
     rangeForSet: rangeForSet,
+    numberOfDay: numberOfDay,
     goToSet: goToSet,
     readPlace: readPlace,
     savePlace: savePlace,

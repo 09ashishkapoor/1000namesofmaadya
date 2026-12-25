@@ -400,6 +400,17 @@ test("the next name leaves search and reads on from the open name", async ({ pag
 	await expect(page.locator('#toc li[data-number="777"] button')).toHaveAttribute("aria-current", "true");
 });
 
+test("next presses made while a set loads are kept", async ({ page }) => {
+	await page.route("**/data_chunk_1.json*", async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await openReader(page);
+	await page.locator('#toc li[data-number="11"] button, #toc li:nth-child(11) button').first().click();
+	for (let i = 0; i < 3; i += 1) await page.locator("#next-name").click();
+	await expect(page.locator("#page .folio")).toHaveText("14");
+});
+
 test("the last name has no next name, and a failed load keeps the open one", async ({ page }) => {
 	await openReader(page);
 	await page.locator("#q").fill("1072");
