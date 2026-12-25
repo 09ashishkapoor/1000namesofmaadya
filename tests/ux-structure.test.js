@@ -32,7 +32,11 @@ const pothiCss = read("public/pothi.css");
 const themeJs = read("public/pothi-theme.js");
 const headersFile = read("public/_headers");
 const sitemapXml = read("public/sitemap.xml").replace(/\r\n/g, "\n");
-const serviceWorkerJs = read("public/sw.js");
+const readingTools = read("src/components/ReadingTools.astro");
+const prePaint = read("src/components/PrePaint.astro");
+const offlineCopy = read("src/components/OfflineCopy.astro");
+const siteVersionLib = read("src/lib/siteVersion.mjs");
+const serviceWorkerJs = read("src/pages/sw.js.js");
 
 const astroPages = walk("src/pages", [".astro"]);
 const astroSources = [...astroPages, ...walk("src/layouts", [".astro"]), ...walk("src/components", [".astro"])].map(
@@ -56,8 +60,8 @@ function testLegacyStylesheetsAreGone() {
 }
 
 function testSingleStylesheetIsLinked() {
-	assertIncludes(layout, 'href={`/pothi.css?v=${assetVersion}`}', "the shared layout links the one Pothi stylesheet");
-	assertIncludes(readerPage, "versionedAsset('/pothi.css')", "the reader links the same stylesheet");
+	assertIncludes(layout, "href={assetUrl('/pothi.css')}", "the shared layout links the one Pothi stylesheet");
+	assertIncludes(readerPage, "assetUrl('/pothi.css')", "the reader links the same stylesheet");
 	assertIncludes(pothiCss, "--cinnabar:", "the stylesheet carries the approved tokens");
 	assertIncludes(pothiCss, ':root[data-theme="night"]', "the stylesheet carries the night token set");
 }
@@ -66,11 +70,15 @@ function testSingleStylesheetIsLinked() {
 
 function testNightReadingIsOnEveryTemplate() {
 	assertIncludes(layout, "<RunningHead />", "the shared layout renders the head that carries the control");
-	assertIncludes(runningHead, "data-theme-toggle", "the running head component carries the night control");
-	assertIncludes(layout, "localStorage.getItem('pothi-theme')", "the layout applies the stored theme before paint");
-	assertIncludes(readerPage, "localStorage.getItem('pothi-theme')", "the reader applies the stored theme before paint");
-	assertIncludes(layout, 'src={`/pothi-theme.js?v=${assetVersion}`}', "the layout loads the shared control script");
-	assertIncludes(readerPage, "src={versionedAsset('/pothi-theme.js')}", "the reader loads the shared control script");
+	assertIncludes(runningHead, "<ReadingTools />", "the running head carries the reading controls");
+	assertIncludes(readingTools, "data-theme-toggle", "the reading controls include night reading");
+	assertIncludes(readingTools, "data-text-size", "the reading controls include the text size");
+	assertIncludes(prePaint, "stored('pothi-theme')", "the stored theme is read");
+	assertIncludes(prePaint, "stored('pothi-text')", "the stored text size is read");
+	assertIncludes(layout, "<PrePaint />", "the layout applies the stored theme before paint");
+	assertIncludes(readerPage, "<PrePaint />", "the reader applies the stored theme before paint");
+	assertIncludes(layout, "src={assetUrl('/pothi-theme.js')}", "the layout loads the shared control script");
+	assertIncludes(readerPage, "src={assetUrl('/pothi-theme.js')}", "the reader loads the shared control script");
 	assertIncludes(themeJs, "localStorage.setItem", "the control remembers an explicit choice");
 	assertIncludes(themeJs, "prefers-color-scheme: dark", "the control follows the system while unset");
 	assertIncludes(themeJs, "aria-pressed", "the control exposes aria-pressed");
@@ -183,17 +191,18 @@ function testAccessibilityFloor() {
 /* ---------- assets, service worker, headers, sitemap ---------- */
 
 function testVersionedAssetsAndOfflineShell() {
-	assertIncludes(readerPage, "const assetVersion = encodeURIComponent(siteVersion);", "assets are versioned from the bumped edition version");
+	assertIncludes(siteVersionLib, "const assetVersion = encodeURIComponent(siteVersion);", "assets are versioned from the bumped edition version");
 	assertIncludes(readerPage, "window.__ASSET_VERSION__ = assetVersion;", "the version reaches the client");
-	assertIncludes(readerPage, "src={versionedAsset('/app.js')}", "app.js is cache-busted");
-	assertIncludes(readerPage, "href={versionedAsset('/pothi.css')}", "the stylesheet is cache-busted");
-	assertIncludes(readerPage, "navigator.serviceWorker", "the offline shell is still registered");
-	assertIncludes(readerPage, "/sw.js?v=", "the service worker is registered with the asset version");
-	assertIncludes(serviceWorkerJs, "/data_chunk_1.json", "the service worker caches the first names chunk");
+	assertIncludes(readerPage, "src={assetUrl('/app.js')}", "app.js is cache-busted");
+	assertIncludes(readerPage, "href={assetUrl('/pothi.css')}", "the stylesheet is cache-busted");
+	assertIncludes(offlineCopy, "register('/sw.js')", "the offline copy is registered");
+	assertIncludes(readerPage, "<OfflineCopy />", "the reader keeps the offline copy");
+	assertIncludes(layout, "<OfflineCopy />", "every other page keeps the offline copy");
+	assertIncludes(serviceWorkerJs, 'publicFile("data_manifest.json")', "the service worker stores every names chunk");
 	assertIncludes(serviceWorkerJs, "/data_manifest.json", "the service worker caches the manifest");
 	assertIncludes(serviceWorkerJs, "/pothi.css", "the service worker caches the one stylesheet");
 	assertIncludes(serviceWorkerJs, 'self.addEventListener("fetch"', "the service worker intercepts fetches");
-	assertIncludes(serviceWorkerJs, 'url.pathname === "/version.json"', "version.json is never cached");
+	assert.ok(!serviceWorkerJs.includes('"/version.json"'), "version.json is never cached");
 }
 
 function testHeadersDoNotMarkMutableAssetsImmutable() {
@@ -269,6 +278,13 @@ function testSocialShareCard() {
 	});
 }
 
+function testPersonalPagesStayOutOfSearch() {
+	["chant", "saved", "offline"].forEach((page) => {
+		assertIncludes(read(`src/pages/${page}/index.astro`), 'robots="noindex,follow"', `/${page}/ asks not to be indexed`);
+		assert.ok(!sitemapXml.includes(`https://1000namesofmakali.com/${page}/`), `/${page}/ is not in the sitemap`);
+	});
+}
+
 function testSeoHygiene() {
 	// One author spelling, one locale, one robots policy across the templates.
 	assertIncludes(layout, 'name="author" content="Kaliputra Ashish"', "the layout names the author consistently");
@@ -327,6 +343,7 @@ testSitemapIncludesStaticNamesUrls();
 testStaticNamesPagesExposeSeoMarkers();
 testNameSpineMatchesTheMapping();
 testSocialShareCard();
+testPersonalPagesStayOutOfSearch();
 testSeoHygiene();
 testTheEbookLinkIsSetInOnePlace();
 

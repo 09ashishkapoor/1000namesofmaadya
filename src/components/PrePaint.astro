@@ -1,0 +1,22 @@
+---
+// The reader's stored choices, applied before first paint so nothing flashes.
+// public/pothi-theme.js handles the controls themselves.
+---
+
+<script is:inline>
+	(function () {
+		var root = document.documentElement;
+		var stored = function (key) {
+			try {
+				return localStorage.getItem(key);
+			} catch (e) {
+				return null; // storage is blocked
+			}
+		};
+		var theme = stored('pothi-theme');
+		if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+		if (theme === 'night') root.dataset.theme = 'night';
+		var size = stored('pothi-text');
+		if (size === 'large' || size === 'larger') root.dataset.text = size;
+	})();
+</script>

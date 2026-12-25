@@ -72,6 +72,7 @@
     elements.mq = byId('mq');
     elements.status = byId('reader-status');
     elements.page = byId('page');
+    elements.actions = document.querySelector('[data-name-actions]');
     elements.pageName = elements.page && elements.page.querySelector('.page-name');
     elements.pageIast = elements.page && elements.page.querySelector('.page-iast');
     elements.pageOne = elements.page && elements.page.querySelector('.page-one');
@@ -418,7 +419,20 @@
     // Never disabled while a set loads: that would drop keyboard focus.
     if (elements.prevName) elements.prevName.disabled = name.number <= 1;
     if (elements.nextName) elements.nextName.disabled = name.number >= TOTAL_COUNT;
+    updateActions(name);
     selectButtons();
+  }
+
+  // Save, share and chant (public/pothi-actions.js) follow the open name.
+  function updateActions(name) {
+    if (!elements.actions) return;
+    var data = elements.actions.dataset;
+    data.numbers = String(name.number);
+    data.devanagari = name.dev;
+    data.iast = name.iast;
+    data.meaning = name.one;
+    data.slug = name.slug || '';
+    elements.actions.dispatchEvent(new CustomEvent('pothi:name'));
   }
 
   function selectButtons() {
