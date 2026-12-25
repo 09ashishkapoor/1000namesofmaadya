@@ -142,7 +142,7 @@ function testReaderSourceHasNoStrayScriptTag() {
 
 function testNamePageUsesTheSystem() {
 	assertIncludes(namePage, 'class="dev-title"', "the Devanagari name is the page title");
-	assertIncludes(namePage, 'class="iast-title"', "IAST sits under the Devanagari");
+	assert.match(namePage, /<h1 class="dev-title">[^]*?class="iast">\{page\.iast\}[^]*?<\/h1>/, "the main heading also carries the romanized name");
 	assertIncludes(namePage, 'class="common-title"', "the common spelling stays visible");
 	assertIncludes(namePage, 'class="spellings"', "the spelling table is present");
 	assertIncludes(namePage, 'class="pager"', "the name pager is present");
