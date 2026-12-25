@@ -5,6 +5,7 @@ import OfflineCopy from '../components/OfflineCopy.astro';
 import NameActions from '../components/NameActions.astro';
 import { assetUrl, assetVersion, lastUpdatedDisplay, siteVersion } from '../lib/siteVersion.mjs';
 import { excerptNote } from '../lib/noteText.mjs';
+import { ebookUrl } from '../lib/officialEbook.mjs';
 // Adya Mahakali Sahasranama — the reader.
 // The first set of eleven is rendered at build time from src/data/name-mapping.json
 // (Devanagari, IAST, common spelling, page slug) joined with the meaning data in
@@ -598,7 +599,7 @@ const whyReasons = [
 							<li>
 								<strong>Direct PDF download</strong> —
 								<a
-									href="https://files.jaikhyapaparampara.com/dl/AdyaMahakali_1000names_ebook_Final_V4.pdf"
+									href={ebookUrl}
 									target="_blank"
 									rel="noopener noreferrer">English PDF</a
 								>
