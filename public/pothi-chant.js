@@ -21,7 +21,12 @@
   var restart = document.getElementById("chantRestart");
   var statusEl = document.getElementById("chantStatus");
   var awake = document.getElementById("chantAwake");
+  var meaningEl = document.getElementById("chantMeaning");
+  var toggle = document.getElementById("chantMeaningToggle");
+  var MEANING_KEY = "pothi-chant-meaning";
   var names = null;
+  var meanings = null; // fetched only once a reader asks for them
+  var showMeaning = false;
   var current = 1;
 
   function valid(value) {
@@ -51,9 +56,39 @@
     next.disabled = current === TOTAL;
     restart.hidden = current === 1;
     statusEl.textContent = current === TOTAL ? "This is the last of the 1,072 names." : "";
+    renderMeaning();
     fit();
     try { localStorage.setItem(KEY, String(current)); } catch (error) {}
   }
+
+  /* The meaning under the name: off until asked for, then remembered. */
+  function renderMeaning() {
+    toggle.setAttribute("aria-pressed", String(showMeaning));
+    meaningEl.hidden = !(showMeaning && meanings);
+    meaningEl.textContent = meaningEl.hidden ? "" : meanings[current - 1][4];
+  }
+
+  function setMeaning(on) {
+    showMeaning = on;
+    try { localStorage.setItem(MEANING_KEY, on ? "on" : "off"); } catch (error) {}
+    renderMeaning();
+    if (!on || meanings) return;
+    getJson(root.dataset.meanings).then(
+      function (rows) {
+        meanings = rows; // [number, Devanagari, IAST, common spelling, meaning, slug, variants]
+        renderMeaning();
+      },
+      function () {
+        showMeaning = false;
+        renderMeaning();
+        statusEl.textContent = "Could not load the meanings. Check your connection and try again.";
+      }
+    );
+  }
+
+  toggle.addEventListener("click", function () {
+    if (names) setMeaning(!showMeaning);
+  });
 
   function go(target) {
     if (!names || !valid(target) || target === current) return;
@@ -128,13 +163,16 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   fit();
 
+  function getJson(url) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    });
+  }
+
   function load() {
     statusEl.textContent = "";
-    fetch(root.dataset.index)
-      .then(function (response) {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.json();
-      })
+    getJson(root.dataset.index)
       .then(function (payload) {
         names = payload.names; // [number, Devanagari, IAST, slug]
         var asked = valid(new URLSearchParams(window.location.search).get("name"));
@@ -144,6 +182,9 @@
         // A reload should return to the place reached, not to the name asked for.
         if (asked) window.history.replaceState(null, "", window.location.pathname);
         render();
+        var wanted = null;
+        try { wanted = localStorage.getItem(MEANING_KEY); } catch (error) {}
+        if (wanted === "on") setMeaning(true);
       })
       .catch(function () {
         statusEl.textContent = "Could not load the names. ";

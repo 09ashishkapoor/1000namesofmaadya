@@ -5,6 +5,7 @@ import NameActions from '../../components/NameActions.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
 import { nameTitle } from '../../lib/nameTitle.mjs';
+import { SHARE_IMAGE } from '../../lib/shareImage.mjs';
 import { relateNames } from '../../lib/relatedNames.mjs';
 
 export function getStaticPaths() {
@@ -73,6 +74,14 @@ const description = truncate(
 	}`,
 );
 
+// Drawn by seo/build-share-images.mjs.
+const shareImage = {
+	url: `${siteUrl}/og/${page.slug}.jpg`,
+	width: SHARE_IMAGE.width,
+	height: SHARE_IMAGE.height,
+	alt: `${page.devanagari} (${page.iast}), beside the face of Maa Adya Mahakali`,
+};
+
 const breadcrumbSchema = {
 	'@type': 'BreadcrumbList',
 	'@id': `${canonical}#breadcrumb`,
@@ -130,6 +139,7 @@ const pageSchema = {
 			'@id': `${canonical}#article`,
 			headline: title,
 			description,
+			image: shareImage.url,
 			url: canonical,
 			inLanguage: 'en',
 			isPartOf: {
@@ -156,6 +166,7 @@ const pageSchema = {
 	description={description}
 	canonical={canonical}
 	schema={pageSchema}
+	shareImage={shareImage}
 	prevUrl={previousPage ? `${siteUrl}/names/${previousPage.slug}/` : null}
 	nextUrl={nextPage ? `${siteUrl}/names/${nextPage.slug}/` : null}
 	colophonLabel="The Pothi, name page"
