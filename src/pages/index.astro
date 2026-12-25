@@ -1,5 +1,9 @@
 ---
 import Fonts from '../components/Fonts.astro';
+import PrePaint from '../components/PrePaint.astro';
+import OfflineCopy from '../components/OfflineCopy.astro';
+import NameActions from '../components/NameActions.astro';
+import { assetUrl, assetVersion, lastUpdatedDisplay, siteVersion } from '../lib/siteVersion.mjs';
 import { excerptNote } from '../lib/noteText.mjs';
 // Adya Mahakali Sahasranama — the reader.
 // The first set of eleven is rendered at build time from src/data/name-mapping.json
@@ -14,23 +18,6 @@ import RunningHead from '../components/RunningHead.astro';
 import Colophon from '../components/Colophon.astro';
 
 const { ranges, totalCount } = getStaticNamesData();
-
-const versionJson = JSON.parse(readFileSync(join(process.cwd(), 'public', 'version.json'), 'utf8'));
-const siteVersion = versionJson.version || '1.0';
-// The date the edition was built, not the day this page was compiled: the
-// footer should not claim every page changed on every deploy.
-const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
-	year: 'numeric',
-	month: 'long',
-	day: 'numeric',
-	timeZone: 'UTC',
-}).format(new Date(`${versionJson.buildDate || '2026-01-01'}T00:00:00Z`));
-// package.json stays at 1.1.0 across releases; version.json is bumped on every
-// committed change, so it is the version that actually busts caches.
-const assetVersion = encodeURIComponent(siteVersion);
-function versionedAsset(path) {
-	return `${path}?v=${assetVersion}`;
-}
 
 const SET_SIZE = 11;
 const TOTAL_SETS = Math.ceil(totalCount / SET_SIZE); // 98
@@ -111,7 +98,7 @@ const whyReasons = [
 		<!-- Mobile App Settings -->
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Adya Mahakali Sahasranama" />
 		<meta name="author" content="Kaliputra Ashish" />
 		<meta
@@ -335,7 +322,7 @@ const whyReasons = [
 		<title>1000 Names of Maa Kali with Meanings | Kali Sahasranama</title>
 
 		<!-- Preload critical resources (only small manifest, not full 13MB file) -->
-		<link rel="preload" href={versionedAsset('/data_manifest.json')} as="fetch" crossorigin="anonymous" />
+		<link rel="preload" href={assetUrl('/data_manifest.json')} as="fetch" crossorigin="anonymous" />
 		<!-- Preload the frontispiece to improve LCP -->
 		<link rel="preload" href="/MaaAdyaKali_5.webp" as="image" />
 
@@ -343,19 +330,9 @@ const whyReasons = [
 		<meta name="theme-color" content="#faf3e3" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)" />
 		<Fonts />
-		<link rel="stylesheet" href={versionedAsset('/pothi.css')} />
+		<link rel="stylesheet" href={assetUrl('/pothi.css')} />
 
-		<!-- Night reading: apply the stored choice before first paint (no flash) -->
-		<script is:inline>
-			(function () {
-				try {
-					var t = localStorage.getItem('pothi-theme');
-					if (!t)
-						t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-					if (t === 'night') document.documentElement.dataset.theme = 'night';
-				} catch (e) {}
-			})();
-		</script>
+				<PrePaint />
 	</head>
 	<body>
 		<a class="skip-link" href="#read">Skip to the reader</a>
@@ -406,6 +383,7 @@ const whyReasons = [
 								}
 							} catch (e) {}
 						</script>
+						<a class="resume" href="/chant/">Chant the names</a>
 					</div>
 					<p class="small">
 						Also known as <strong>Adya Kali Sahasranama</strong>, the
@@ -516,6 +494,13 @@ const whyReasons = [
 								<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
 							</div>
 						</div>
+						<NameActions
+							number={leadName.number}
+							devanagari={leadName.dev}
+							iast={leadName.iast}
+							meaning={leadName.one}
+							slug={leadName.slug}
+						/>
 						<nav class="turn" aria-label="Previous and next name">
 							<button id="prev-name" type="button" disabled>← previous name</button>
 							<button id="next-name" type="button">next name →</button>
@@ -606,7 +591,7 @@ const whyReasons = [
 						<p class="promo-lede">
 							If you want an offline copy, the same text on this site is also available as free PDF editions. They
 							include the full set of names with English meanings and elaborations in a format that is easier to
-							save, share, or print.
+							save, share, or print. After one visit, this reader also opens without a connection.
 						</p>
 						<ul class="promo-grid">
 							<li><strong>Free to download</strong> — No registration required</li>
@@ -684,19 +669,10 @@ const whyReasons = [
 			window.__ASSET_VERSION__ = assetVersion;
 			window.__READER_BOOT__ = readerBoot;
 		</script>
-		<script type="module" src={versionedAsset('/app.js')} is:inline></script>
-		<script src={versionedAsset('/pothi-theme.js')} defer is:inline></script>
-		<script is:inline>
-			if ('serviceWorker' in navigator) {
-				window.addEventListener('load', () => {
-					navigator.serviceWorker
-						.register('/sw.js?v=' + encodeURIComponent(window.__ASSET_VERSION__ || ''))
-						.catch((error) => {
-							console.warn('Could not register service worker:', error);
-						});
-				});
-			}
-		</script>
+		<script type="module" src={assetUrl('/app.js')} is:inline></script>
+		<script src={assetUrl('/pothi-theme.js')} defer is:inline></script>
+		<script src={assetUrl('/pothi-actions.js')} defer is:inline></script>
+		<OfflineCopy />
 		<script is:inline>
 			(function () {
 				var year = new Date().getFullYear();

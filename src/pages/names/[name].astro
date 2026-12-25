@@ -1,6 +1,7 @@
 ---
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import ForeEdge from '../../components/ForeEdge.astro';
+import NameActions from '../../components/NameActions.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
 import { nameTitle } from '../../lib/nameTitle.mjs';
@@ -176,6 +177,14 @@ const pageSchema = {
 		<span class="iast">{page.iast}</span>
 	</h1>
 	<p class="common-title">Also written {page.spelling_common}</p>
+	<NameActions
+		number={page.primaryNumber}
+		numbers={page.numbers}
+		devanagari={page.devanagari}
+		iast={page.iast}
+		meaning={page.meaning}
+		slug={page.slug}
+	/>
 
 	<div class="sheet" style="margin-top:clamp(22px,3vw,36px)">
 		<span class="folio" aria-hidden="true">

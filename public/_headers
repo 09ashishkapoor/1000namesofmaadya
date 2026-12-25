@@ -19,10 +19,26 @@ https://1000namesofmaadya.pages.dev/*
 /pothi.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/pothi-chant.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /pothi-theme.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/pothi-actions.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/pothi-chant.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# The offline copy: a new edition must be noticed at once.
+/sw.js
+  Cache-Control: no-cache
+
 /app.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/search-index.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /name-spine.json

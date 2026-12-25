@@ -37,7 +37,10 @@ The site is static, fast, searchable, and open source. It requires no backend AP
 - **Crimson Pro + Tiro Devanagari Sanskrit** typography, with the same paper, ink and cinnabar tokens in both themes
 - **Mobile-first interface** with large touch targets and resilient text wrapping
 - **Design system documented in `design-demos/POTHI-SYSTEM.md`** (supersedes `PRODUCT.md`, `DESIGN.md` and `DESIGN.json`)
-- **Offline/cache support** through a service worker
+- **Readable offline** after one visit, and installable: `src/pages/sw.js.js` generates the service worker, which keeps the whole text on the device
+- **Chanting view** at `/chant/` - one large name at a time by tap, swipe or key, with its own remembered place
+- **Text size** in three steps on every page, beside the night-reading control
+- **Saved names and sharing** without an account; the list stays in the reader's browser
 - **Validation baseline** with unit tests, Playwright smoke tests, accessibility checks, visual snapshots, and performance budgets
 - **Static deployment** suitable for Cloudflare Pages or any static host
 
