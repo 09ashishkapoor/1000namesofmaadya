@@ -27,7 +27,7 @@ The one-line meanings were then corrected to follow the English, as described be
 ## What was checked
 
 - Every number from 1 to 1072 appears once.
-- The Hindi name was compared with the site's Devanagari for all 1,072 names. Only 740 differs widely, and its text is about the right name.
+- The Hindi name was compared with the site's Devanagari for all 1,072 names. Only 740 differed widely, and it has since been corrected on the site.
 - No note is cut off, and none has broken characters or markup. The shortest is about 2,000 characters and the typical one about 3,900.
 - All the one-line meanings were read against the current English.
 - Large parts of three notes (115, 611 and 1003) were read, plus the openings of eight more. They fit their names, except for 135 and 975 below.
@@ -40,12 +40,13 @@ The notes have not had a full proofreading. Most of them have not been read by a
 ## 1. The one-line meanings follow the English
 
 The owner decided on 2026-12-24 that the Hindi meanings follow the English meanings.
-333 lines were changed, in two readings on 2026-12-24 and 2026-12-25: 2, 3, 7, 8, 10, 11, 14, 15, 21, 27, 29, 35, 36, 38, 39, 40, 42, 44, 51, 55, 58, 62, 64, 74, 77, 85, 90, 91, 93, 97, 98, 102, 110, 113, 114, 115, 132, 135, 136, 138, 141, 142, 143, 154, 157, 158, 160, 161, 162, 164, 168, 171, 172, 177, 185, 190, 191, 193, 200, 204, 205, 207, 208, 213, 215, 258, 263, 264, 266, 267, 274, 281, 285, 297, 299, 301, 309, 310, 311, 318, 325, 329, 331, 332, 335, 336, 337, 340, 342, 349, 350, 352, 356, 359, 363, 369, 377, 378, 381, 386, 388, 396, 401, 403, 407, 412, 413, 414, 416, 417, 422, 424, 427, 428, 446, 450, 451, 454, 455, 457, 466, 467, 479, 485, 487, 488, 489, 490, 492, 496, 497, 500, 504, 509, 528, 532, 551, 557, 560, 561, 564, 571, 584, 585, 590, 596, 600, 602, 605, 611, 612, 613, 620, 621, 622, 627, 629, 631, 632, 633, 634, 636, 642, 647, 649, 651, 652, 657, 659, 661, 664, 665, 667, 669, 670, 673, 677, 679, 685, 686, 691, 692, 693, 694, 696, 697, 698, 699, 707, 717, 719, 722, 729, 742, 744, 746, 747, 753, 754, 756, 757, 762, 765, 766, 767, 770, 771, 773, 774, 775, 776, 778, 785, 786, 791, 796, 804, 808, 809, 810, 811, 812, 815, 816, 817, 819, 822, 825, 826, 827, 830, 832, 833, 834, 841, 844, 847, 849, 850, 851, 858, 859, 864, 868, 870, 875, 876, 878, 879, 883, 884, 886, 887, 888, 889, 892, 898, 899, 900, 901, 902, 903, 904, 908, 910, 911, 912, 917, 922, 924, 925, 926, 928, 930, 934, 935, 936, 937, 945, 952, 954, 955, 959, 960, 963, 966, 970, 971, 974, 975, 976, 977, 978, 979, 993, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1022, 1023, 1027, 1028, 1029, 1030, 1031, 1032, 1034, 1035, 1040, 1041, 1051, 1061, 1063, 1067, 1070, 1072.
+336 lines were changed, in two readings on 2026-12-24 and 2026-12-25: 2, 3, 7, 8, 10, 11, 14, 15, 21, 27, 29, 35, 36, 38, 39, 40, 42, 44, 51, 55, 58, 62, 64, 74, 77, 85, 90, 91, 93, 97, 98, 102, 110, 113, 114, 115, 132, 135, 136, 138, 141, 142, 143, 154, 157, 158, 160, 161, 162, 164, 168, 171, 172, 177, 185, 190, 191, 193, 200, 204, 205, 207, 208, 213, 215, 258, 263, 264, 266, 267, 274, 281, 285, 297, 299, 301, 309, 310, 311, 318, 325, 329, 331, 332, 335, 336, 337, 340, 342, 349, 350, 352, 356, 359, 363, 369, 377, 378, 381, 386, 388, 396, 401, 403, 407, 412, 413, 414, 416, 417, 422, 424, 427, 428, 446, 450, 451, 454, 455, 457, 466, 467, 479, 485, 487, 488, 489, 490, 492, 496, 497, 500, 504, 509, 528, 532, 551, 557, 560, 561, 564, 571, 584, 585, 590, 596, 600, 602, 605, 611, 612, 613, 620, 621, 622, 627, 629, 631, 632, 633, 634, 636, 642, 647, 649, 651, 652, 657, 659, 661, 664, 665, 667, 669, 670, 673, 677, 679, 685, 686, 691, 692, 693, 694, 696, 697, 698, 699, 707, 717, 719, 722, 729, 742, 744, 746, 747, 753, 754, 756, 757, 762, 765, 766, 767, 770, 771, 773, 774, 775, 776, 778, 785, 786, 791, 796, 804, 808, 809, 810, 811, 812, 815, 816, 817, 819, 822, 825, 826, 827, 830, 832, 833, 834, 841, 844, 847, 849, 850, 851, 858, 859, 864, 868, 870, 875, 876, 878, 879, 883, 884, 886, 887, 888, 889, 892, 898, 899, 900, 901, 902, 903, 904, 907, 908, 910, 911, 912, 917, 922, 924, 925, 926, 928, 930, 934, 935, 936, 937, 945, 952, 954, 955, 959, 960, 963, 966, 970, 971, 974, 975, 976, 977, 978, 979, 984, 988, 993, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1022, 1023, 1027, 1028, 1029, 1030, 1031, 1032, 1034, 1035, 1040, 1041, 1051, 1061, 1063, 1067, 1070, 1072.
 
 - Lines that said something different from the English were rewritten.
 - The second reading removed what the English does not say, added what had been left out, and fixed the grammar.
 - Repeated names used to share one Hindi line. Each now follows the English for its own position.
-- शुक्र is the creative essence. It is the planet or Shukracharya only where the English says so: 985, 986, 987, 990, 991, 997, 1002 and 1003.
+- शुक्र is the creative essence, written सृजन-तत्त्व, also where the English says "vital essence" or "seminal essence". It is the planet or Shukracharya only where the English says so: 985, 986, 987, 990, 991, 997, 1002 and 1003.
+- Menstrual blood is रजस्राव throughout: 888, 892 and 907.
 - Harsh or broken wording, repeated words and choices joined by a slash were cleaned up.
 - 335, 975 and 998 had no usable line and were written new.
 
@@ -78,10 +79,12 @@ Only the one-line meanings were aligned. The full notes keep their old text.
 
 The pages will use the site's Devanagari, so nothing needs fixing for the first pages.
 Some notes use a different spelling in their text, which matters when the full notes are published:
-7, 18, 345, 442, 525, 676, 677, 740, 760, 843, 853 and 953.
+7, 18, 345, 442, 525, 676, 677, 740, 843, 853 and 953.
 
-- [ ] **740:** the note has कुमारी सेवक'आलय, while the site has सेवकालय without कुमारी. Confirm which is intended.
-- [ ] **760:** the note has परमेश्वरी, while the site has परमेशानी. Confirm which is intended.
+The owner settled two spellings on 2026-12-25, and the site now uses them:
+
+- [x] **740** is कुमारी सेवकालय. The page moved from `/names/sevakalaya/` to `/names/kumari-sevakalaya/`, with a redirect.
+- [x] **760** is परमेश्वरी. The English spelling and the page address stay Parameshani, because the English note explains that word.
 
 ## 5. English inside the Hindi notes
 

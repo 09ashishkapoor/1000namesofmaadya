@@ -4,7 +4,7 @@ This page is for reviewing PR 10 and is removed before the merge.
 Nothing in Hindi is on the website yet.
 
 - All 1,072 lines were read against the English again on 2026-12-25.
-- 333 lines now differ from the old Hindi, and the other 739 already followed the English.
+- 336 lines now differ from the old Hindi, and the other 736 already followed the English.
 - To change a line, give its number and what it should say.
 
 ## Part 1: please read these first
@@ -19,7 +19,7 @@ These 169 lines are the most sensitive, so the choice of words matters most.
 | 889 | Svayaṃbhū Kusumārcitā | Worshipped with the flowers of the Self-born, pointing to devotion that rises inwardly, spontaneously, and without contrivance. | स्वयंभू के पुष्पों से पूजित, जो भीतर से, सहज और बिना किसी कृत्रिमता के उठने वाली भक्ति का प्रतीक है। |
 | 890 | Svayaṃbhū Kusuma Prāṇā | The life-force of the flower of self-manifestation. | स्वयंभू (स्वयं प्रकट) पुष्प की प्राणशक्ति। |
 | 891 | Svayaṃbhū Kusumotthitā | Arising from the primordial unmanifest flower of existence, self-born and ever-fresh. | अस्तित्व के आदिम अव्यक्त पुष्प से उत्पन्न होने वाली, स्वयंभू और सदैव नवीन। |
-| 892 | Svayaṃbhū Kusuma Snātā | She Who Bathes in the Earthen Menstrual Blood of the Great Self-begotten Mother of the Universe. | ब्रह्मांड की स्वयंभू महामाता के रज में स्नान करने वाली देवी। |
+| 892 | Svayaṃbhū Kusuma Snātā | She Who Bathes in the Earthen Menstrual Blood of the Great Self-begotten Mother of the Universe. | ब्रह्मांड की स्वयंभू महामाता के रजस्राव में स्नान करने वाली देवी। |
 | 893 | Svayaṃbhū Puṣpa Tarpitā | Offering flowers to the Self-Existent Divine. | स्वयंभू भगवान को पुष्प अर्पित करने वाली। |
 | 894 | Svayaṃbhū Puṣpa Ghaṭitā | The Self-Born One adorned with flowers. | स्वयं उत्पन्न होने वाली देवी जो पुष्पों से सुशोभित हैं। |
 | 895 | Svayaṃbhū Puṣpa Dhāriṇī | She who bears the self-born flower, arising from Her own divine essence. | स्वयं उत्पन्न होने वाले पुष्पों को धारण करने वाली, जो उनके दिव्य सार से स्वतः प्रस्फुटित होते हैं। |
@@ -34,7 +34,7 @@ These 169 lines are the most sensitive, so the choice of words matters most.
 | 904 | Svayaṃbhū Kusumādana-Lalasonmatta Mānasā | One whose mind is intoxicated with longing to consume the self-born flower. | जिनका मन स्वयंभू पुष्प का भक्षण करने की लालसा से उन्मत्त है। |
 | 905 | Svayaṃbhū Kusumānaṃda-Laharī Snigdha Dehinī | She whose form is soft and tender, like the waves of delight from the self-arisen cosmic flower. | जिनका स्वरूप स्वयंभू ब्रह्मांडीय पुष्प से उत्पन्न आनंद की लहरों के समान कोमल और स्निग्ध है। |
 | 906 | Svayaṃbhū Kusumādharā | The Self-existent Wielder of the Cosmic Flower. | स्वयं प्रकट होने वाली, ब्रह्मांडीय पुष्प को धारण करने वाली देवी। |
-| 907 | Svayaṃbhū Kusumākulā | Adorned with the blossoms of self-born desire, signifying the creative menstrual fluid. | स्वयंभू इच्छा के पुष्पों से सुशोभित, जो रचनात्मक मासिक धर्म के रक्त का प्रतीक है। |
+| 907 | Svayaṃbhū Kusumākulā | Adorned with the blossoms of self-born desire, signifying the creative menstrual fluid. | स्वयंभू इच्छा के पुष्पों से सुशोभित, जो रचनात्मक रजस्राव का प्रतीक है। |
 | 908 | Svayaṃbhū Puṣpa Nilayā | Abode of the Self-Manifested Flower, pointing to the yoni as the source of creation. | स्वयंभू पुष्प का निवास, जो सृष्टि के स्रोत के रूप में योनि की ओर संकेत करता है। |
 | 909 | Svayaṃbhū Puṣpavāsinī | She who dwells in the self-born flower, the sign of the primal creative force and the highest essence. | स्वयंभू पुष्प में निवास करने वाली, जो आदिम रचनात्मक शक्ति और परम सार का प्रतीक है। |
 | 910 | Svayaṃbhu Kusuma Snigdhā | She who is lovingly drawn to the flowers of the Self-Born (Shiva). | जो स्वयंभू (शिव) के पुष्पों की ओर प्रेमपूर्वक आकर्षित होती हैं। |
@@ -67,40 +67,40 @@ These 169 lines are the most sensitive, so the choice of words matters most.
 
 | No. | Name | English | Hindi |
 |---:|---|---|---|
-| 979 | Śukra-Dharā | She who bears and sustains Shukra, the vital essence and creative potency. | शुक्र, अर्थात् प्राण-तत्त्व और सृजन-शक्ति, को धारण करने वाली देवी। |
+| 979 | Śukra-Dharā | She who bears and sustains Shukra, the vital essence and creative potency. | शुक्र, अर्थात् सृजन-तत्त्व और सृजन-शक्ति, को धारण करने वाली देवी। |
 | 980 | Śukra Rūpā | Whose form is the essence of creation and prosperity. | जिनका स्वरूप सृष्टि और समृद्धि का सार है। |
 | 981 | Śukra Siṃdhu Nivāsinī | Dweller in the Ocean of Pure White Potency, a Source of all Creation. | शुद्ध श्वेत शक्ति के सागर में निवास करने वाली, जो समस्त सृष्टि का स्रोत हैं। |
 | 982 | Śukrālayā | The Abode of Pure Brightness and Essence. | शुद्ध तेज और सार का निवास स्थान। |
 | 983 | Śukra Bhogā | The Goddess who enjoys all pleasures and bestows them upon Her devotees. | वह देवी जो सभी सुखों का भोग करती हैं और अपने भक्तों को भी प्रदान करती हैं। |
-| 984 | Śukra Pūjā Sadā Rati | Eternally Delighting in the Worship of the Seminal Essence of Creation, the Pure and Auspicious. | सृष्टि के बीज तत्व (शुक्र) की पूजा में सदा आनंदित रहने वाली, जो शुद्ध और शुभ है। |
+| 984 | Śukra Pūjā Sadā Rati | Eternally Delighting in the Worship of the Seminal Essence of Creation, the Pure and Auspicious. | शुद्ध और मंगलमय सृजन-तत्त्व की पूजा में सदा आनंदित रहने वाली देवी। |
 | 985 | Śukra Pūjyā | Revered by Shhukra (Venus), the Guru of the Asuras. | शुक्र (शुक्राचार्य), असुरों के गुरु द्वारा पूजित। |
 | 986 | Śukra Homa Santuṣṭā | One who is pleased by the performance of the Shukra Homa (fire ritual dedicated to the planet Venus). | शुक्र होम (शुक्र ग्रह को समर्पित अग्नि अनुष्ठान) के प्रदर्शन से प्रसन्न होने वाली देवी। |
 | 987 | Śukra Vatsalā | The one who is beloved by Shukra (Venus), bestowing prosperity and divine grace. | शुक्र (शुक्राचार्य) की प्रिय, जो समृद्धि और दिव्य कृपा प्रदान करती हैं। |
-| 988 | Śukra Mūrtiḥ | The Embodiment of Immaculate Purity and the Seminal Essence of Creation. | निर्मल पवित्रता और सृष्टि के बीजभूत सार का साकार रूप। |
+| 988 | Śukra Mūrtiḥ | The Embodiment of Immaculate Purity and the Seminal Essence of Creation. | निर्मल पवित्रता और सृष्टि के सृजन-तत्त्व का साकार रूप। |
 | 989 | Śukra Dehā | The Embodiment of Purity and Radiance, the Luminous Form. | पवित्रता और तेजस्विता की प्रतिमूर्ति, ज्योतिर्मय स्वरूप। |
 | 990 | Śukra Pūjaka Putrīṇī | The daughter who worships the Guru, or the daughter who reveres the planet Venus. | वह पुत्री जो गुरु की पूजा करती है, अथवा वह पुत्री जो शुक्र ग्रह का आदर करती है। |
 | 991 | Śukra-Sthā | The Essence of Venus, symbolizing purity and generative power. | शुक्र ग्रह का सार, पवित्रता और जनन शक्ति का प्रतीक। |
 | 992 | Śukriṇī | The Pure, White, and Radiant One. | शुद्ध, श्वेत और तेजोमयी देवी। |
 | 993 | Śukra Saṃspṛhā | Filled with the desire for light and purity. | प्रकाश और पवित्रता की इच्छा से परिपूर्ण। |
 | 994 | Śukra Suṃdarī | The Beautiful One who is the very essence of the life-giving creative force. | वह सुंदर देवी जो जीवनदायिनी रचनात्मक शक्ति का सार हैं। |
-| 995 | Śukra Snātā | She who is immersed in the vital essence, the primordial creative force. | प्राण-तत्त्व, आदिम सृजन-शक्ति, में निमग्न देवी। |
+| 995 | Śukra Snātā | She who is immersed in the vital essence, the primordial creative force. | सृजन-तत्त्व, आदिम सृजन-शक्ति, में निमग्न देवी। |
 | 996 | Śukrakarī | She who creates and manifests the seminal essence, the source of all generation. | सृजन-तत्त्व को उत्पन्न और प्रकट करने वाली देवी, जो समस्त उत्पत्ति का स्रोत है। |
-| 997 | Śukra Sevyati Śukriṇī | She who is served by Shhukra and who herself is radiant, pure, and full of vital essence. | शुक्र द्वारा सेवित देवी, जो स्वयं तेजोमयी, शुद्ध और प्राण-तत्त्व से परिपूर्ण हैं। |
+| 997 | Śukra Sevyati Śukriṇī | She who is served by Shhukra and who herself is radiant, pure, and full of vital essence. | शुक्र द्वारा सेवित देवी, जो स्वयं तेजोमयी, शुद्ध और सृजन-तत्त्व से परिपूर्ण हैं। |
 | 998 | Mahā-Śukra | The Great Essence, the supreme vital force and creative principle. | महान सार, परम प्राण-शक्ति और सृजन का मूल तत्त्व। |
 | 999 | Śukra Bhavā | She who is the very nature of creative essence and generative power. | वह देवी जिनका स्वभाव ही सृजन-तत्त्व और उत्पत्ति की शक्ति है। |
-| 1000 | Śukra Vṛṣṭi Vidhāyinī | She who bestows the abundant shower of vital essence and spiritual energy. | प्राण-तत्त्व और आध्यात्मिक ऊर्जा की प्रचुर वर्षा करने वाली देवी। |
+| 1000 | Śukra Vṛṣṭi Vidhāyinī | She who bestows the abundant shower of vital essence and spiritual energy. | सृजन-तत्त्व और आध्यात्मिक ऊर्जा की प्रचुर वर्षा करने वाली देवी। |
 | 1001 | Śukrābhidheyā | She who is known as the essence of purity and creative force. | वह देवी जो शुद्धता और सृजन-शक्ति के सार के रूप में जानी जाती हैं। |
 | 1002 | Śukrārhā | She who is worthy of Shukra's worship, the one adored by Venus. | शुक्र की पूजा के योग्य देवी, जिनकी आराधना स्वयं शुक्र करते हैं। |
 | 1003 | Śukra Vaṃdaka Vaṃditā | She who is worshipped by the worshippers of Shukra and by Shukra himself. | शुक्र के उपासकों और स्वयं शुक्र द्वारा पूजित देवी। |
 | 1004 | Śukrānanda Karī | She who brings forth the bliss of the vital creative essence. | प्राणमय सृजन-तत्त्व का आनंद प्रकट करने वाली देवी। |
-| 1005 | Śukra Sadānaṃda-Vidhāyinī | She who bestows the eternal bliss arising from the pure vital essence. | शुद्ध प्राण-तत्त्व से उत्पन्न शाश्वत आनंद प्रदान करने वाली देवी। |
+| 1005 | Śukra Sadānaṃda-Vidhāyinī | She who bestows the eternal bliss arising from the pure vital essence. | शुद्ध सृजन-तत्त्व से उत्पन्न शाश्वत आनंद प्रदान करने वाली देवी। |
 | 1006 | Śukrotsavā | The festival and celebration of the vital creative principle. | प्राणमय सृजन-तत्त्व का उत्सव। |
 | 1007 | Sadā Śukra Pūrṇā | She who is eternally full of the pure divine essence. | शुद्ध दिव्य सार से सदा परिपूर्ण देवी। |
 | 1008 | Śukra Manoramā | She who is delightful and charming as the vital creative principle. | प्राणमय सृजन-तत्त्व के रूप में मनोहर और आनंदमयी देवी। |
-| 1009 | Śukra Pūjaka Sarvasva | She who is everything to those who worship the vital essence. | प्राण-तत्त्व की उपासना करने वालों का सर्वस्व। |
+| 1009 | Śukra Pūjaka Sarvasva | She who is everything to those who worship the vital essence. | सृजन-तत्त्व की उपासना करने वालों का सर्वस्व। |
 | 1010 | Śukra Niṃdaka Nāśinī | The annihilator of those who revile the divine creative essence. | दिव्य सृजन-तत्त्व की निंदा करने वालों का संहार करने वाली देवी। |
-| 1011 | Śukrātmikā | She who is the very essence of शुक्र (Shukra), the principle of purity, radiance, and life-giving brilliance. | शुक्र का साक्षात् सार, जो शुद्धता, तेज और जीवनदायी दीप्ति का तत्त्व है। |
-| 1012 | Śukra Saṃpat-Śukrākarṣaṇa Kāriṇī | She who gathers, enriches, and attracts the potency of Shukra, the creative seed-essence that sustains manifestation. | सृष्टि को धारण करने वाले सृजन-बीज, शुक्र, की शक्ति को संचित, समृद्ध और आकर्षित करने वाली देवी। |
+| 1011 | Śukrātmikā | She who is the very essence of शुक्र (Shukra), the principle of purity, radiance, and life-giving brilliance. | सृजन-तत्त्व (शुक्र) का साक्षात् सार, जो शुद्धता, तेज और जीवनदायी दीप्ति का तत्त्व है। |
+| 1012 | Śukra Saṃpat-Śukrākarṣaṇa Kāriṇī | She who gathers, enriches, and attracts the potency of Shukra, the creative seed-essence that sustains manifestation. | सृष्टि को धारण करने वाले सृजन-तत्त्व (शुक्र) की शक्ति को संचित, समृद्ध और आकर्षित करने वाली देवी। |
 
 ### Linga and Bhaga
 
@@ -1080,7 +1080,7 @@ There are 652, and they needed no correction.
 | 737 | Kumārī Pūjaka Prītā | Delighted by the worship of young virgins. | कुंवारी कन्याओं की पूजा से प्रसन्न होने वाली देवी। |
 | 738 | Kumārī Prītidā Priyā | The Beloved Who Delights in Young Maidens. | वह प्रिय देवी जो युवा कन्याओं में आनंदित होती हैं। |
 | 739 | Kumārī Sevakasaṃgā | One served by assemblages of young maidens, radiating youthful purity and primal energy. | युवा कन्याओं के समूहों द्वारा सेवित होने वाली, जो यौवन की पवित्रता और आदिम ऊर्जा का विकिरण करती हैं। |
-| 740 | Sevakālaya | The abode where the Virgin Goddess is served, the temple of the Divine Maiden. | वह स्थान जहाँ कुमारी देवी की पूजा की जाती है, दिव्य कन्या का मंदिर। |
+| 740 | Kumārī Sevakālaya | The abode where the Virgin Goddess is served, the temple of the Divine Maiden. | वह स्थान जहाँ कुमारी देवी की पूजा की जाती है, दिव्य कन्या का मंदिर। |
 | 741 | Ānaṃda Bhairavī | The blissful and terrifying Goddess, embodying ecstasy and fierce dissolution. | आनंदमयी और भय उत्पन्न करने वाली देवी, जो परमानंद और भयंकर विलय दोनों का प्रतीक हैं। |
 | 743 | Baṭukā Bhairavī | The Youthful Terrifying One associated with Bhairava. | भैरव से संबंधित युवा और भय उत्पन्न करने वाली देवी। |
 | 745 | Kāla Bhairavī | The terrifying dark Goddess, the feminine counterpart of Bhairava, who destroys worldly existence. | भयभीत करने वाली श्याम देवी, भैरव की स्त्री शक्ति, जो सांसारिक अस्तित्व का संहार करती हैं। |
@@ -1092,7 +1092,7 @@ There are 652, and they needed no correction.
 | 755 | Mahābhayaṃkārī | The greatly terrifying one, who strikes dread into all that opposes cosmic order. | अत्यंत भय उत्पन्न करने वाली, जो ब्रह्मांडीय व्यवस्था का विरोध करने वालों के हृदय में भय भर देती हैं। |
 | 758 | Tarasvinī | The swift and energetic Mother. | तीव्र और ऊर्जावान माता। |
 | 759 | Tripurā | The Goddess who dwells in the three cities of waking, dreaming, and deep sleep. | जाग्रत, स्वप्न और सुषुप्ति की तीन अवस्थाओं (नगरों) में निवास करने वाली देवी। |
-| 760 | Parameśānī | The Supreme Goddess, the Ultimate Ruler, and the Sovereign Empress. | सर्वोच्च देवी, परम शासिका, और सार्वभौम साम्राज्ञी। |
+| 760 | Parameśvarī | The Supreme Goddess, the Ultimate Ruler, and the Sovereign Empress. | सर्वोच्च देवी, परम शासिका, और सार्वभौम साम्राज्ञी। |
 | 761 | Suṃdarī | The Beautiful One, embodying grace, charm, and divine allure. | सौंदर्यमयी देवी, जो कृपा, आकर्षण और दिव्य मोहकता का प्रतीक हैं। |
 | 763 | Tripureśī | The Goddess residing in the three cities or realms, embodying their ultimate power. | तीनों लोकों या नगरों में निवास करने वाली देवी, जो उनकी परम शक्ति का प्रतीक हैं। |
 | 764 | Paṃcadaśī | She who embodies the fifteen-syllable mantra, revealing the essence of the divine in all aspects. | वह जो पंद्रह अक्षरों वाले मंत्र को धारण करती हैं, जो सभी पहलुओं में दिव्य के सार को प्रकट करती हैं। |

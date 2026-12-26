@@ -5,3 +5,7 @@ https://www.1000namesofmakali.com/* https://1000namesofmakali.com/:splat 301
 # Old thin PDF page replaced by the keyword landing page
 /pdf/ /kali-sahasranama-pdf/ 301
 /pdf /kali-sahasranama-pdf/ 301
+
+# Name 740 is Kumari Sevakalaya
+/names/sevakalaya/ /names/kumari-sevakalaya/ 301
+/names/sevakalaya /names/kumari-sevakalaya/ 301
