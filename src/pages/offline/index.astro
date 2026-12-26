@@ -1,0 +1,19 @@
+---
+// Shown by the service worker when a page is opened offline for the first time.
+import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+---
+
+<ReferenceLayout
+	title="You Are Offline | Adya Mahakali 1000 Names"
+	description="This page is not stored on your device."
+	robots="noindex,follow"
+>
+	<p class="page-kicker">No connection</p>
+	<h1>This page is not on your device</h1>
+	<div class="prose">
+		<p class="lede">
+			You are offline and have not opened this page before. All 1,072 names are still available in
+			<a href="/">the reader</a>, and you can <a href="/chant/">chant the names</a> as usual.
+		</p>
+	</div>
+</ReferenceLayout>

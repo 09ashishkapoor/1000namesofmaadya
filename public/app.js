@@ -38,6 +38,7 @@
     spine: null,
     chunks: new Map(),
     loading: false,
+    opening: null, // the set being loaded, as a promise
     error: null,
     // Global search
     searchIndex: null,
@@ -62,14 +63,18 @@
     elements.footPage = byId('foot-page');
     elements.setNo = byId('set-no');
     elements.resume = byId('resume');
+    elements.daily = byId('daily');
     elements.prev = byId('prev');
     elements.next = byId('next');
+    elements.prevName = byId('prev-name');
+    elements.nextName = byId('next-name');
     elements.toc = byId('toc');
     elements.mlist = byId('m-list');
     elements.q = byId('q');
     elements.mq = byId('mq');
     elements.status = byId('reader-status');
     elements.page = byId('page');
+    elements.actions = document.querySelector('[data-name-actions]');
     elements.pageName = elements.page && elements.page.querySelector('.page-name');
     elements.pageIast = elements.page && elements.page.querySelector('.page-iast');
     elements.pageOne = elements.page && elements.page.querySelector('.page-one');
@@ -413,7 +418,23 @@
       elements.pageLink.setAttribute('href', name.slug ? '/names/' + name.slug + '/' : '/names/');
     }
     if (elements.footPage) elements.footPage.textContent = String(state.current + 1);
+    // Never disabled while a set loads: that would drop keyboard focus.
+    if (elements.prevName) elements.prevName.disabled = name.number <= 1;
+    if (elements.nextName) elements.nextName.disabled = name.number >= TOTAL_COUNT;
+    updateActions(name);
     selectButtons();
+  }
+
+  // Save, share and chant (public/pothi-actions.js) follow the open name.
+  function updateActions(name) {
+    if (!elements.actions) return;
+    var data = elements.actions.dataset;
+    data.numbers = String(name.number);
+    data.devanagari = name.dev;
+    data.iast = name.iast;
+    data.meaning = name.one;
+    data.slug = name.slug || '';
+    elements.actions.dispatchEvent(new CustomEvent('pothi:name'));
   }
 
   function selectButtons() {
@@ -437,6 +458,33 @@
     if (elements.prev) elements.prev.disabled = state.setIndex === 0;
     if (elements.next) elements.next.disabled = state.setIndex >= TOTAL_SETS - 1;
     if (elements.footPage) elements.footPage.textContent = String(state.current + 1);
+  }
+
+  /* ---------- name of the day ----------
+     The same name for everyone on the same calendar date. The step shares no
+     factor with 1,072, so every name has its day before any comes round again. */
+
+  var DAILY_STEP = 389;
+
+  function numberOfDay(date) {
+    var day = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+    return ((day * DAILY_STEP) % TOTAL_COUNT) + 1;
+  }
+
+  function showNameOfDay() {
+    if (!elements.daily) return;
+    var number = numberOfDay(new Date());
+    if (elements.daily.getAttribute('data-number') === String(number)) return;
+    ensureSearchIndex().then(function (index) {
+      var name = index[number - 1].name;
+      elements.daily.setAttribute('data-number', String(number));
+      byId('daily-name').textContent = name.dev;
+      byId('daily-name').setAttribute('href', '/names/' + name.slug + '/');
+      byId('daily-iast').textContent = name.iast;
+      byId('daily-one').textContent = name.one;
+    }).catch(function () {
+      if (!elements.daily.getAttribute('data-number')) elements.daily.hidden = true;
+    });
   }
 
   /* ---------- the reader's place ----------
@@ -540,7 +588,7 @@
     if (elements.next) elements.next.disabled = true;
     setStatus('Loading set ' + pad(nextIndex + 1) + '…', false);
 
-    return loadSet(nextIndex)
+    state.opening = loadSet(nextIndex)
       .then(function (names) {
         state.setIndex = nextIndex;
         state.names = names;
@@ -558,6 +606,7 @@
         setStatus(describeFailure(error), true);
         return false;
       });
+    return state.opening;
   }
 
   function turnTo(setIndex) {
@@ -588,6 +637,30 @@
     return goToSet(Math.floor((number - 1) / SET_SIZE), number).then(function (opened) {
       if (opened) showOpenName();
       return opened;
+    });
+  }
+
+  // Read name by name, turning to the next set when this one ends.
+  function turnName(step) {
+    // Pressed while a set is loading: turn from the name that opens.
+    if (state.loading) {
+      return state.opening.then(function (opened) {
+        return opened ? turnName(step) : false;
+      });
+    }
+    var number = currentNumber() + step;
+    if (number < 1 || number > TOTAL_COUNT) return Promise.resolve(false);
+    if (state.searchMode) exitSearch();
+    var index = indexOfNumber(number);
+    if (index >= 0) selectName(index);
+    var opened = index >= 0 ? Promise.resolve(true) : goToSet(Math.floor((number - 1) / SET_SIZE), number);
+    return opened.then(function (turned) {
+      if (!turned) return false;
+      savePlace();
+      if (elements.page && elements.page.getBoundingClientRect().top < 0) {
+        elements.page.scrollIntoView({ block: 'start' });
+      }
+      return true;
     });
   }
 
@@ -627,12 +700,21 @@
         turnTo(state.setIndex + 1);
       });
     }
+    if (elements.prevName) elements.prevName.addEventListener('click', function () { turnName(-1); });
+    if (elements.nextName) elements.nextName.addEventListener('click', function () { turnName(1); });
     // The link itself scrolls to the reader; this opens the name there.
     if (elements.resume) {
       elements.resume.addEventListener('click', function () {
         var place = readPlace();
         if (place) openNumber(place);
       });
+    }
+
+    // After the page itself has loaded; again when a tab left open is reopened.
+    if (elements.daily) {
+      if (document.readyState === 'complete') showNameOfDay();
+      else window.addEventListener('load', showNameOfDay);
+      document.addEventListener('visibilitychange', showNameOfDay);
     }
 
     // Support /?q=... from the site's SearchAction structured data.
@@ -668,6 +750,7 @@
     exitSearch: exitSearch,
     buildSetNames: buildSetNames,
     rangeForSet: rangeForSet,
+    numberOfDay: numberOfDay,
     goToSet: goToSet,
     readPlace: readPlace,
     savePlace: savePlace,

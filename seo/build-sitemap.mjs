@@ -22,6 +22,7 @@ const ROOT = process.cwd();
 const SITE_URL = "https://1000namesofmakali.com";
 const MANIFEST_PATH = join(ROOT, "public", "data_manifest.json");
 const MAPPING_PATH = join(ROOT, "src", "data", "name-mapping.json");
+const THEMES_PATH = join(ROOT, "src", "data", "themes.json");
 const SITEMAP_PATH = join(ROOT, "public", "sitemap.xml");
 
 // Used when git history is unavailable. Must stay a real content date, never
@@ -157,6 +158,19 @@ function nameEntries() {
 	}));
 }
 
+function themeEntries() {
+	const { groups } = JSON.parse(readFileSync(THEMES_PATH, "utf8"));
+	const lastmod = gitLastmod(["src/pages/themes", "src/data/themes.json"]);
+	const paths = ["", ...groups.flatMap((group) => group.themes.map((theme) => `${theme.slug}/`))];
+
+	return paths.map((path) => ({
+		loc: `${SITE_URL}/themes/${path}`,
+		lastmod,
+		changefreq: "monthly",
+		priority: "0.7",
+	}));
+}
+
 function renderEntry(entry) {
 	return [
 		"  <url>",
@@ -171,7 +185,8 @@ function renderEntry(entry) {
 function main() {
 	const staticList = staticEntries();
 	const nameList = nameEntries();
-	const entries = [...staticList, ...nameList];
+	const themeList = themeEntries();
+	const entries = [...staticList, ...themeList, ...nameList];
 	const xml = [
 		'<?xml version="1.0" encoding="UTF-8"?>',
 		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
@@ -183,7 +198,7 @@ function main() {
 
 	writeFileSync(SITEMAP_PATH, xml, "utf8");
 	console.log(
-		`sitemap: ${entries.length} URLs (${nameList.length} name pages, ${staticList.length} static) -> public/sitemap.xml`,
+		`sitemap: ${entries.length} URLs (${nameList.length} name pages, ${themeList.length} theme pages, ${staticList.length} static) -> public/sitemap.xml`,
 	);
 }
 

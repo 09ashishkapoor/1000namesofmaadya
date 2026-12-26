@@ -1,5 +1,6 @@
 ---
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { ebookUrl, ebookSize } from '../../lib/officialEbook.mjs';
 
 const siteUrl = 'https://1000namesofmakali.com';
 const canonical = `${siteUrl}/kali-sahasranama-pdf/`;
@@ -8,8 +9,6 @@ const description =
 	'Download the free Kali Sahasranama PDF in English: a printable 68-page edition of the 1,000 names of Maa Kali with Devanagari and meanings.';
 
 const printablePdf = '/downloads/kali-sahasranama-names.pdf';
-const officialPdf =
-	'https://files.jaikhyapaparampara.com/dl/AdyaMahakali_1000names_ebook_Final_V4.pdf';
 const archiveEnglish =
 	'https://archive.org/details/adya-mahakali-sahasranama-kaliputraashish';
 const archiveHindi =
@@ -111,7 +110,7 @@ const schema = {
 				<nav class="page-nav" aria-label="Page navigation">
 					<ul>
 						<li><a href={printablePdf}>Download printable PDF (2.6 MB)</a></li>
-						<li><a href={officialPdf}>Official designed ebook</a></li>
+						<li><a href={ebookUrl}>Official designed ebook</a></li>
 						<li><a href="/names/">Read the names online</a></li>
 					</ul>
 				</nav>
@@ -134,11 +133,11 @@ const schema = {
 					<div class="download-card">
 						<h3>Official designed ebook</h3>
 						<p>
-							The illustrated English edition produced for Khyapa Parampara. Larger file (~53 MB) hosted on the
+							The illustrated English edition produced for Khyapa Parampara. Larger file ({ebookSize}) hosted on the
 							parampara's file server. Best for gifting, full-page reading, and printing the designed layout.
 						</p>
 						<nav class="page-nav" aria-label="Official ebook download">
-							<ul><li><a href={officialPdf}>Download official ebook</a></li></ul>
+							<ul><li><a href={ebookUrl}>Download official ebook</a></li></ul>
 						</nav>
 					</div>
 					<div class="download-card">
@@ -182,7 +181,7 @@ const schema = {
 				<p>
 					The printable edition is free for personal and devotional use. When sharing, link to this page rather than
 					redistributing modified copies, so readers always get the current version. For formal citation, link to the
-					specific name page or range page on the website; those HTML pages are the crawlable reference versions.
+					specific name page or range page on the website; those pages are the reference versions.
 				</p>
 				<p>
 					To print, open the PDF in any standard viewer and choose actual size (100%) on A4 paper. Black-and-white

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Pothi - the running head's controls: night reading, then search
+   The Pothi - the running head's controls: night reading, text size, then search
    One file, loaded by every template. Markup in the running head:
 
    <button class="theme" type="button" data-theme-toggle aria-pressed="false"
@@ -39,10 +39,34 @@
     label();
   }
 
+  /* Text size: standard, large, larger, and round again. */
+  var SIZE_KEY = 'pothi-text';
+  var SIZES = ['standard', 'large', 'larger'];
+
+  function size() {
+    return Math.max(0, SIZES.indexOf(root.getAttribute('data-text')));
+  }
+
+  function labelSize() {
+    var last = size() === SIZES.length - 1;
+    document.querySelectorAll('[data-text-size]').forEach(function (b) {
+      b.setAttribute('aria-label', 'Text size: ' + SIZES[size()] + '. ' + (last ? 'Return to standard' : 'Make larger'));
+    });
+  }
+
+  function turnSize() {
+    var next = SIZES[(size() + 1) % SIZES.length];
+    if (next === 'standard') root.removeAttribute('data-text');
+    else root.setAttribute('data-text', next);
+    try { localStorage.setItem(SIZE_KEY, next); } catch (e) {}
+    labelSize();
+    document.dispatchEvent(new CustomEvent('pothi:text-size'));
+  }
+
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-theme-toggle]');
-    if (!btn) return;
-    apply(!isNight(), true);
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-theme-toggle]')) apply(!isNight(), true);
+    else if (e.target.closest('[data-text-size]')) turnSize();
   });
 
   // Follow the system while the reader has not made an explicit choice.
@@ -55,6 +79,7 @@
   }
 
   label();
+  labelSize();
 })();
 
 /* Search opens and submits without this script; it only moves the focus into

@@ -1,16 +1,5 @@
 const { expect } = require("@playwright/test");
 
-async function stubServiceWorker(page) {
-	await page.addInitScript(() => {
-		if (!navigator.serviceWorker) return;
-		navigator.serviceWorker.register = () =>
-			Promise.resolve({
-				unregister: () => Promise.resolve(true),
-				update: () => Promise.resolve(),
-			});
-	});
-}
-
 async function waitForFonts(page) {
 	await page.evaluate(async () => {
 		if (document.fonts && document.fonts.ready) {
@@ -34,7 +23,6 @@ async function disableMotionForStableTests(page) {
 }
 
 async function gotoHome(page) {
-	await stubServiceWorker(page);
 	await page.goto("/", { waitUntil: "load" });
 	await disableMotionForStableTests(page);
 	// The left leaf is hidden on phones, where the two-column index takes over.
@@ -52,6 +40,5 @@ async function openReader(page) {
 module.exports = {
 	gotoHome,
 	openReader,
-	stubServiceWorker,
 	waitForFonts,
 };

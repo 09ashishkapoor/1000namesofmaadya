@@ -262,7 +262,7 @@ test.describe("phone reader", () => {
 
 test.describe("no horizontal scroll", () => {
 	for (const width of [320, 375, 1440]) {
-		for (const path of ["/", "/names/kali/", "/names/1-100/", "/names/", "/108-names-of-kali/", "/about/", "/colophon/"]) {
+		for (const path of ["/", "/names/kali/", "/names/1-100/", "/names/", "/themes/", "/themes/beauty-and-adornment/", "/108-names-of-kali/", "/about/", "/colophon/"]) {
 			test(`${path} at ${width}px`, async ({ page }) => {
 				await page.setViewportSize({ width, height: 900 });
 				await page.goto(path, { waitUntil: "load" });
@@ -280,7 +280,7 @@ test.describe("the running head holds together", () => {
 	// pushed off-screen and the page scrolled sideways), and below 760px the
 	// absolutely positioned night control sat on top of the last nav links.
 	// Landscape phones (844px) and small tablets (768px) hit the first case.
-	for (const width of [320, 360, 390, 412, 768, 844, 900, 901, 1280]) {
+	for (const width of [320, 360, 390, 412, 520, 521, 768, 844, 1040, 1041, 1081, 1220, 1221, 1280]) {
 		test(`no overlap or sideways scroll at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto("/", { waitUntil: "load" });
@@ -293,21 +293,24 @@ test.describe("the running head holds together", () => {
 				const overlap = (a, b) =>
 					Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
 					Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-				const theme = rect(document.querySelector(".theme"));
+				const theme = rect(document.querySelector(".tools"));
+				const brand = rect(document.querySelector(".brand"));
 				const links = [...document.querySelectorAll(".bar nav a")].filter(
 					(link) => getComputedStyle(link).display !== "none",
 				);
 				return {
 					overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 					themeOutside: theme.right > window.innerWidth + 1 || theme.left < -1,
-					overlaps: links.filter((link) => overlap(rect(link), theme) > 0).length,
+					overlaps: links.filter((link) => overlap(rect(link), theme) > 0 || overlap(rect(link), brand) > 0).length,
+					brandHeight: brand.height,
 					rows: new Set(links.map((link) => Math.round(rect(link).top))).size,
 				};
 			});
 
 			expect(layout.overflow, "the page scrolls sideways").toBeLessThanOrEqual(1);
-			expect(layout.themeOutside, "the night control is off-screen").toBe(false);
-			expect(layout.overlaps, "nav links sit under the night control").toBe(0);
+			expect(layout.themeOutside, "the reading controls are off-screen").toBe(false);
+			expect(layout.overlaps, "nav links sit under the title or the reading controls").toBe(0);
+			expect(layout.brandHeight, "the title wraps").toBeLessThan(30);
 			expect(layout.rows, "the nav wraps onto more than one row").toBe(1);
 		});
 	}
@@ -368,6 +371,86 @@ test("the reader's place survives a reload, and looking a name up does not move 
 	await expect(page.locator("#page .folio")).toHaveText("15");
 	await expect(page.locator("#head-range")).toHaveText("12–22");
 	await expect(page.locator("#read")).toBeInViewport();
+});
+
+test("the reader turns name by name, across sets, and keeps the place", async ({ page }) => {
+	await openReader(page);
+	const folio = page.locator("#page .folio");
+	await expect(page.locator("#prev-name")).toBeDisabled();
+	await page.locator('#toc li[data-number="11"] button').click();
+	await page.locator("#next-name").click();
+	await expect(folio).toHaveText("12");
+	await expect(page.locator("#head-range")).toHaveText("12–22");
+	await expect(page.locator("#next-name")).toBeFocused();
+	await page.locator("#prev-name").click();
+	await expect(folio).toHaveText("11");
+	await expect(page.locator("#head-range")).toHaveText("1–11");
+
+	await gotoHome(page);
+	await expect(page.locator("#resume")).toHaveText("Continue from name 11");
+});
+
+test("the next name leaves search and reads on from the open name", async ({ page }) => {
+	await openReader(page);
+	await page.locator("#q").fill("776");
+	await page.locator('#toc li[data-number="776"] button').click();
+	await page.locator("#next-name").click();
+	await expect(page.locator("#page .folio")).toHaveText("777");
+	await expect(page.locator("#q")).toHaveValue("");
+	await expect(page.locator('#toc li[data-number="777"] button')).toHaveAttribute("aria-current", "true");
+});
+
+test("next presses made while a set loads are kept", async ({ page }) => {
+	await page.route("**/data_chunk_1.json*", async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await openReader(page);
+	await page.locator('#toc li[data-number="11"] button, #toc li:nth-child(11) button').first().click();
+	for (let i = 0; i < 3; i += 1) await page.locator("#next-name").click();
+	await expect(page.locator("#page .folio")).toHaveText("14");
+});
+
+test("the last name has no next name, and a failed load keeps the open one", async ({ page }) => {
+	await openReader(page);
+	await page.locator("#q").fill("1072");
+	await page.locator('#toc li[data-number="1072"] button').click();
+	await expect(page.locator("#page .folio")).toHaveText("1072");
+	await expect(page.locator("#next-name")).toBeDisabled();
+
+	await page.goto("/");
+	await page.locator('#toc li[data-number="11"] button').click();
+	await page.route("**/data_chunk_*.json*", (route) => route.abort());
+	await page.locator("#next-name").click();
+	await expect(page.locator("#reader-status")).toHaveClass(/is-error/);
+	await expect(page.locator("#page .folio")).toHaveText("11");
+});
+
+test("a phone turning the name starts it from the top", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 740 });
+	await gotoHome(page);
+	await page.locator("#next-name").click();
+	await expect(page.locator("#page .folio")).toHaveText("02");
+	await expect(page.locator("#page .page-name")).toBeInViewport();
+});
+
+test("the turn buttons keep to one line on a small phone", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await gotoHome(page);
+	for (const id of ["#prev-name", "#next-name", "#prev", "#next"]) {
+		expect((await page.locator(id).boundingBox()).height, id).toBeLessThan(48);
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("pages ask nothing of other sites", async ({ page }) => {
+	const outside = [];
+	page.on("request", (request) => {
+		const url = new URL(request.url());
+		if (url.protocol.startsWith("http") && url.host !== new URL(page.url()).host && page.url() !== "about:blank") outside.push(url.href);
+	});
+	for (const path of ["/", "/names/shmashana-kalika/"]) await page.goto(path, { waitUntil: "networkidle" });
+	expect(outside).toEqual([]);
 });
 
 test("a damaged saved place is ignored", async ({ page }) => {

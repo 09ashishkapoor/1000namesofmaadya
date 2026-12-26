@@ -1,0 +1,19 @@
+---
+// Keeps a copy of the book on the device (src/pages/sw.js.js), from any page.
+// Not in `astro dev`, where stored files would hide edits, and not for readers
+// who have asked their browser to save data.
+---
+
+{
+	import.meta.env.PROD && (
+		<script is:inline>
+			if ('serviceWorker' in navigator && !(navigator.connection && navigator.connection.saveData)) {
+				window.addEventListener('load', function () {
+					navigator.serviceWorker.register('/sw.js').catch(function (error) {
+						console.warn('Could not keep an offline copy:', error);
+					});
+				});
+			}
+		</script>
+	)
+}

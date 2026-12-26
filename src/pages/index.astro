@@ -1,6 +1,11 @@
 ---
 import Fonts from '../components/Fonts.astro';
+import PrePaint from '../components/PrePaint.astro';
+import OfflineCopy from '../components/OfflineCopy.astro';
+import NameActions from '../components/NameActions.astro';
+import { assetUrl, assetVersion, lastUpdatedDisplay, siteVersion } from '../lib/siteVersion.mjs';
 import { excerptNote } from '../lib/noteText.mjs';
+import { ebookUrl } from '../lib/officialEbook.mjs';
 // Adya Mahakali Sahasranama — the reader.
 // The first set of eleven is rendered at build time from src/data/name-mapping.json
 // (Devanagari, IAST, common spelling, page slug) joined with the meaning data in
@@ -14,23 +19,6 @@ import RunningHead from '../components/RunningHead.astro';
 import Colophon from '../components/Colophon.astro';
 
 const { ranges, totalCount } = getStaticNamesData();
-
-const versionJson = JSON.parse(readFileSync(join(process.cwd(), 'public', 'version.json'), 'utf8'));
-const siteVersion = versionJson.version || '1.0';
-// The date the edition was built, not the day this page was compiled: the
-// footer should not claim every page changed on every deploy.
-const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
-	year: 'numeric',
-	month: 'long',
-	day: 'numeric',
-	timeZone: 'UTC',
-}).format(new Date(`${versionJson.buildDate || '2026-01-01'}T00:00:00Z`));
-// package.json stays at 1.1.0 across releases; version.json is bumped on every
-// committed change, so it is the version that actually busts caches.
-const assetVersion = encodeURIComponent(siteVersion);
-function versionedAsset(path) {
-	return `${path}?v=${assetVersion}`;
-}
 
 const SET_SIZE = 11;
 const TOTAL_SETS = Math.ceil(totalCount / SET_SIZE); // 98
@@ -111,7 +99,7 @@ const whyReasons = [
 		<!-- Mobile App Settings -->
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Adya Mahakali Sahasranama" />
 		<meta name="author" content="Kaliputra Ashish" />
 		<meta
@@ -290,7 +278,7 @@ const whyReasons = [
 						"name": "Where can I find Adya Mahakali 1000 names with meanings?",
 						"acceptedAnswer": {
 							"@type": "Answer",
-							"text": "You can read the interactive homepage reader or use the static names reference hub at https://1000namesofmakali.com/names/, which links to crawlable range pages for the full collection."
+							"text": "You can read the interactive homepage reader or use the static names reference hub at https://1000namesofmakali.com/names/, which links to range pages for the full collection."
 						}
 					},
 					{
@@ -335,7 +323,7 @@ const whyReasons = [
 		<title>1000 Names of Maa Kali with Meanings | Kali Sahasranama</title>
 
 		<!-- Preload critical resources (only small manifest, not full 13MB file) -->
-		<link rel="preload" href={versionedAsset('/data_manifest.json')} as="fetch" crossorigin="anonymous" />
+		<link rel="preload" href={assetUrl('/data_manifest.json')} as="fetch" crossorigin="anonymous" />
 		<!-- Preload the frontispiece to improve LCP -->
 		<link rel="preload" href="/MaaAdyaKali_5.webp" as="image" />
 
@@ -343,19 +331,9 @@ const whyReasons = [
 		<meta name="theme-color" content="#faf3e3" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)" />
 		<Fonts />
-		<link rel="stylesheet" href={versionedAsset('/pothi.css')} />
+		<link rel="stylesheet" href={assetUrl('/pothi.css')} />
 
-		<!-- Night reading: apply the stored choice before first paint (no flash) -->
-		<script is:inline>
-			(function () {
-				try {
-					var t = localStorage.getItem('pothi-theme');
-					if (!t)
-						t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-					if (t === 'night') document.documentElement.dataset.theme = 'night';
-				} catch (e) {}
-			})();
-		</script>
+				<PrePaint />
 	</head>
 	<body>
 		<a class="skip-link" href="#read">Skip to the reader</a>
@@ -406,6 +384,7 @@ const whyReasons = [
 								}
 							} catch (e) {}
 						</script>
+						<a class="resume" href="/chant/">Chant the names</a>
 					</div>
 					<p class="small">
 						Also known as <strong>Adya Kali Sahasranama</strong>, the
@@ -416,6 +395,24 @@ const whyReasons = [
 					</p>
 				</div>
 			</section>
+
+			<!-- Name of the day: filled in by public/app.js from the reader's own date -->
+			<style is:inline>
+				section.daily { min-height: 272px; margin: 0; padding: clamp(24px, 3.4vw, 40px) var(--edge); border-top: 1px solid var(--rule); background: var(--paper); text-align: center; }
+				.daily .page-kicker { margin: 0 0 6px; }
+				.daily .dev { font-family: var(--dev); font-size: calc(clamp(38px, 4.6vw, 60px) * var(--ts)); line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+				.daily .dev:hover { color: var(--cinnabar); }
+				.daily .page-iast { margin: 0 0 8px; }
+				.daily .page-one { max-width: 40ch; margin: 0 auto; text-wrap: balance; }
+			</style>
+			<section class="daily" id="daily" aria-labelledby="daily-title" hidden>
+				<h2 class="page-kicker" id="daily-title" style="border:0;padding:0;font-weight:400">Name of the day</h2>
+				<a class="dev" id="daily-name" lang="sa"></a>
+				<p class="page-iast" id="daily-iast"></p>
+				<p class="page-one" id="daily-one"></p>
+			</section>
+			<!-- Its room is kept from the start, so nothing moves when the name arrives. -->
+			<script is:inline>document.getElementById('daily').hidden = false;</script>
 
 			<!-- The spread: set list on the left leaf, the open name on the right -->
 			<section class="reader" id="read">
@@ -498,22 +495,35 @@ const whyReasons = [
 						</div>
 					</div>
 
-					<div class="leaf-right" id="page" aria-live="polite">
-						<div class="page-eyebrow">
-							<span>Name {String(leadName.number).padStart(2, '0')} of {totalCount.toLocaleString('en-US')}</span>
-							<span><span lang="sa">अर्थ</span> · meaning</span>
+					<div class="leaf-right">
+						<div id="page" aria-live="polite">
+							<div class="page-eyebrow">
+								<span>Name {String(leadName.number).padStart(2, '0')} of {totalCount.toLocaleString('en-US')}</span>
+								<span><span lang="sa">अर्थ</span> · meaning</span>
+							</div>
+							<h2 class="page-name" lang="sa">{leadName.dev}</h2>
+							<p class="page-iast">{leadName.iast}</p>
+							<p class="page-one">{leadName.one}</p>
+							<div class="page-rule"></div>
+							<div class="page-elab">
+								{leadName.elab.map((block) => (block.heading ? <h3>{block.text}</h3> : <p>{block.text}</p>))}
+							</div>
+							<div class="page-foot">
+								<a class="u src" href={leadName.slug ? `/names/${leadName.slug}/` : '/names/'}>Read the full note</a>
+								<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
+							</div>
 						</div>
-						<h2 class="page-name" lang="sa">{leadName.dev}</h2>
-						<p class="page-iast">{leadName.iast}</p>
-						<p class="page-one">{leadName.one}</p>
-						<div class="page-rule"></div>
-						<div class="page-elab">
-							{leadName.elab.map((block) => (block.heading ? <h3>{block.text}</h3> : <p>{block.text}</p>))}
-						</div>
-						<div class="page-foot">
-							<a class="u src" href={leadName.slug ? `/names/${leadName.slug}/` : '/names/'}>Read the full note</a>
-							<span class="folio">{String(leadName.number).padStart(2, '0')}</span>
-						</div>
+						<NameActions
+							number={leadName.number}
+							devanagari={leadName.dev}
+							iast={leadName.iast}
+							meaning={leadName.one}
+							slug={leadName.slug}
+						/>
+						<nav class="turn" aria-label="Previous and next name">
+							<button id="prev-name" type="button" disabled>← previous name</button>
+							<button id="next-name" type="button">next name →</button>
+						</nav>
 					</div>
 				</div>
 
@@ -600,14 +610,14 @@ const whyReasons = [
 						<p class="promo-lede">
 							If you want an offline copy, the same text on this site is also available as free PDF editions. They
 							include the full set of names with English meanings and elaborations in a format that is easier to
-							save, share, or print.
+							save, share, or print. After one visit, this reader also opens without a connection.
 						</p>
 						<ul class="promo-grid">
 							<li><strong>Free to download</strong> — No registration required</li>
 							<li>
 								<strong>Direct PDF download</strong> —
 								<a
-									href="https://files.jaikhyapaparampara.com/dl/AdyaMahakali_1000names_ebook_Final_V4.pdf"
+									href={ebookUrl}
 									target="_blank"
 									rel="noopener noreferrer">English PDF</a
 								>
@@ -656,7 +666,7 @@ const whyReasons = [
 							<p>
 								You can read the interactive homepage reader or use the <a href="/names/"
 									>static names reference hub</a
-								>, which links to crawlable range pages for the full collection.
+								>, which links to range pages for the full collection.
 							</p>
 						</div>
 						<div class="faq-item">
@@ -678,19 +688,10 @@ const whyReasons = [
 			window.__ASSET_VERSION__ = assetVersion;
 			window.__READER_BOOT__ = readerBoot;
 		</script>
-		<script type="module" src={versionedAsset('/app.js')} is:inline></script>
-		<script src={versionedAsset('/pothi-theme.js')} defer is:inline></script>
-		<script is:inline>
-			if ('serviceWorker' in navigator) {
-				window.addEventListener('load', () => {
-					navigator.serviceWorker
-						.register('/sw.js?v=' + encodeURIComponent(window.__ASSET_VERSION__ || ''))
-						.catch((error) => {
-							console.warn('Could not register service worker:', error);
-						});
-				});
-			}
-		</script>
+		<script type="module" src={assetUrl('/app.js')} is:inline></script>
+		<script src={assetUrl('/pothi-theme.js')} defer is:inline></script>
+		<script src={assetUrl('/pothi-actions.js')} defer is:inline></script>
+		<OfflineCopy />
 		<script is:inline>
 			(function () {
 				var year = new Date().getFullYear();

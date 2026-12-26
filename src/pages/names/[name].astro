@@ -1,9 +1,12 @@
 ---
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import ForeEdge from '../../components/ForeEdge.astro';
+import NameActions from '../../components/NameActions.astro';
 
 import { getStaticNamesData } from '../../lib/staticNames.js';
 import { nameTitle } from '../../lib/nameTitle.mjs';
+import { SHARE_IMAGE } from '../../lib/shareImage.mjs';
+import { getThemes } from '../../lib/themes.mjs';
 import { relateNames } from '../../lib/relatedNames.mjs';
 
 export function getStaticPaths() {
@@ -40,6 +43,7 @@ export function getStaticPaths() {
 
 const { page, occurrences, previousPage, nextPage, relatedPages, totalNames } = Astro.props;
 const { siteUrl } = getStaticNamesData();
+const themes = getThemes().themesOf(page.numbers);
 
 const canonical = `${siteUrl}/names/${page.slug}/`;
 const primaryOccurrence = occurrences[0];
@@ -71,6 +75,14 @@ const description = truncate(
 		alsoSpelled.length > 0 ? ` Also spelled ${alsoSpelled.join(', ')}.` : ''
 	}`,
 );
+
+// Drawn by seo/build-share-images.mjs.
+const shareImage = {
+	url: `${siteUrl}/og/${page.slug}.jpg`,
+	width: SHARE_IMAGE.width,
+	height: SHARE_IMAGE.height,
+	alt: `${page.devanagari} (${page.iast}), beside the face of Maa Adya Mahakali`,
+};
 
 const breadcrumbSchema = {
 	'@type': 'BreadcrumbList',
@@ -129,6 +141,7 @@ const pageSchema = {
 			'@id': `${canonical}#article`,
 			headline: title,
 			description,
+			image: shareImage.url,
 			url: canonical,
 			inLanguage: 'en',
 			isPartOf: {
@@ -155,6 +168,7 @@ const pageSchema = {
 	description={description}
 	canonical={canonical}
 	schema={pageSchema}
+	shareImage={shareImage}
 	prevUrl={previousPage ? `${siteUrl}/names/${previousPage.slug}/` : null}
 	nextUrl={nextPage ? `${siteUrl}/names/${nextPage.slug}/` : null}
 	colophonLabel="The Pothi, name page"
@@ -171,9 +185,19 @@ const pageSchema = {
 	</nav>
 
 	<p class="page-kicker">Sahasranama {kickerLabel} of the 1,072 names</p>
-	<h1 class="dev-title" lang="sa">{page.devanagari}</h1>
-	<p class="iast-title">{page.iast}</p>
+	<h1 class="dev-title">
+		<span class="num" lang="sa">{page.devanagari}</span>
+		<span class="iast">{page.iast}</span>
+	</h1>
 	<p class="common-title">Also written {page.spelling_common}</p>
+	<NameActions
+		number={page.primaryNumber}
+		numbers={page.numbers}
+		devanagari={page.devanagari}
+		iast={page.iast}
+		meaning={page.meaning}
+		slug={page.slug}
+	/>
 
 	<div class="sheet" style="margin-top:clamp(22px,3vw,36px)">
 		<span class="folio" aria-hidden="true">
@@ -189,9 +213,8 @@ const pageSchema = {
 						>, the 1,072-name devotional text to Maa Kali. {primaryOccurrence.entry.english_one_line}
 					</p>
 					<p class="panel-note">
-						Sanskrit names travel into English in several romanizations. This page keeps the common spelling,
-						the IAST form, and the source transliteration together so the same name is discoverable under each
-						spelling readers use.
+						Sanskrit names are written in English in several ways. The common spelling, the IAST form and the
+						source transliteration are listed here together.
 					</p>
 				</div>
 				<dl class="spellings">
@@ -290,6 +313,21 @@ const pageSchema = {
 		)
 	}
 
+	<section aria-labelledby="themes">
+		<h2 class="sec" id="themes"><span class="n" lang="sa">भाव</span>{themes.length > 1 ? 'Themes' : 'Theme'} of this name</h2>
+		<div class="seealso" style="border-top:0">
+			{
+				themes.map((theme) => (
+					<a class="tl" href={theme.path}>
+						<span class="t">{theme.title}</span>
+						<span class="d" />
+						<span class="p">{theme.entries.length} names</span>
+					</a>
+				))
+			}
+		</div>
+	</section>
+
 	<div class="seealso" style="margin-top:clamp(28px,3.4vw,44px)">
 		<a class="tl" href={primaryRange.path}
 			><span class="t">All names in range {primaryRange.label}</span><span class="d"></span><span class="p"
@@ -298,6 +336,9 @@ const pageSchema = {
 		>
 		<a class="tl" href="/names/"
 			><span class="t">All 1,072 names</span><span class="d"></span><span class="p">hub</span></a
+		>
+		<a class="tl" href="/themes/"
+			><span class="t">Browse by theme</span><span class="d"></span><span class="p">themes</span></a
 		>
 		<a class="tl" href="/kali-sahasranama-pdf/"
 			><span class="t">PDF edition</span><span class="d"></span><span class="p">68 pages</span></a

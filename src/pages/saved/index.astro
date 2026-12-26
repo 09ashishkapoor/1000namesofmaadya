@@ -1,0 +1,29 @@
+---
+import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { assetUrl } from '../../lib/siteVersion.mjs';
+---
+
+<ReferenceLayout
+	title="Your Saved Names | Adya Mahakali"
+	description="The names of Maa Adya Mahakali you have saved on this device."
+	canonical="https://1000namesofmakali.com/saved/"
+	robots="noindex,follow"
+>
+	<style is:inline>
+		.saved-list { list-style: none; margin: 20px 0 0; padding: 0; max-width: 760px; }
+		.saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule-soft); }
+		.saved-list .nrow { border-bottom: 0; }
+	</style>
+
+	<p class="page-kicker">Kept on this device only</p>
+	<h1>Saved names</h1>
+
+	<ol class="saved-list" id="savedList" data-index={assetUrl('/search-index.json')}></ol>
+	<p class="reader-status" id="savedStatus" role="status"></p>
+	<div class="prose" id="savedEmpty">
+		<p>
+			You have no saved names yet. Open a name in <a href="/#read">the reader</a> or on its own page and choose
+			Save.
+		</p>
+	</div>
+</ReferenceLayout>

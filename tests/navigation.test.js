@@ -15,12 +15,15 @@ function testRunningHeadCarriesBrandNavAndControl() {
 	assert.ok(head.includes('href="/"'), "the brand links home");
 	assert.ok(head.includes('lang="sa"'), "the brand sets the Devanagari title");
 	assert.ok(head.includes('nav aria-label="Site"'), "the site nav is labelled");
-	["/names/", "/108-names-of-kali/", "/1008-names-of-kali/", "/kali-sahasranama-pdf/", "/kali-sahasranama-lyrics/", "/kali-sahasranama-benefits/", "/about/"].forEach(
+	["/names/", "/chant/", "/108-names-of-kali/", "/1008-names-of-kali/", "/kali-sahasranama-pdf/", "/kali-sahasranama-lyrics/", "/kali-sahasranama-benefits/", "/about/"].forEach(
 		(href) => assert.ok(head.includes(`href: '${href}'`), `the running head keeps the ${href} link`),
 	);
-	assert.ok(head.includes("data-theme-toggle"), "the running head carries the night control");
-	assert.ok(head.includes('aria-pressed="false"'), "the control starts unpressed");
-	assert.ok(head.includes('aria-label="Switch to night reading"'), "the control starts with the day label");
+	const tools = read("src/components/ReadingTools.astro");
+	assert.ok(head.includes("<ReadingTools />"), "the running head carries the reading controls");
+	assert.ok(tools.includes("data-text-size"), "the reading controls include the text size");
+	assert.ok(tools.includes("data-theme-toggle"), "the reading controls include night reading");
+	assert.ok(tools.includes('aria-pressed="false"'), "the control starts unpressed");
+	assert.ok(tools.includes('aria-label="Switch to night reading"'), "the control starts with the day label");
 }
 
 /* ---------- the shared control ---------- */
@@ -51,6 +54,13 @@ function loadTheme({ stored = null, systemDark = false } = {}) {
 		},
 	};
 
+	const sizeButton = {
+		attributes: {},
+		setAttribute(name, value) {
+			this.attributes[name] = value;
+		},
+	};
+
 	const listeners = {};
 	const changeListeners = [];
 	const store = new Map();
@@ -69,8 +79,9 @@ function loadTheme({ stored = null, systemDark = false } = {}) {
 			addEventListener(event, handler) {
 				listeners[event] = handler;
 			},
-			querySelectorAll() {
-				return [button];
+			dispatchEvent() {},
+			querySelectorAll(selector) {
+				return selector === "[data-text-size]" ? [sizeButton] : [button];
 			},
 			querySelector() {
 				return null;
@@ -89,6 +100,7 @@ function loadTheme({ stored = null, systemDark = false } = {}) {
 				store.set(key, value);
 			},
 		},
+		CustomEvent: class {},
 		console: { log() {}, warn() {} },
 	};
 	context.global = context;
@@ -96,17 +108,19 @@ function loadTheme({ stored = null, systemDark = false } = {}) {
 
 	vm.runInNewContext(read("public/pothi-theme.js"), context, { filename: "pothi-theme.js" });
 
-	function click() {
+	function press(control, node) {
 		listeners.click({
 			target: {
 				closest(selector) {
-					return selector === "[data-theme-toggle]" ? button : null;
+					return selector === control ? node : null;
 				},
 			},
 		});
 	}
+	const click = () => press("[data-theme-toggle]", button);
+	const clickSize = () => press("[data-text-size]", sizeButton);
 
-	return { root, button, store, changeListeners, mediaQuery, click };
+	return { sizeButton, clickSize, root, button, store, changeListeners, mediaQuery, click };
 }
 
 function testControlStartsFromTheDayLabel() {
@@ -114,6 +128,18 @@ function testControlStartsFromTheDayLabel() {
 	assert.strictEqual(button.attributes["aria-pressed"], "false");
 	assert.strictEqual(button.attributes["aria-label"], "Switch to night reading");
 	assert.strictEqual(button.children[".lbl"].textContent, "Night");
+}
+
+function testTextSizeStepsRoundAndPersists() {
+	const theme = loadTheme();
+	const steps = [];
+	for (let i = 0; i < 3; i += 1) {
+		theme.clickSize();
+		steps.push([theme.root.attributes["data-text"], theme.store.get("pothi-text")]);
+	}
+	assert.deepStrictEqual(steps, [["large", "large"], ["larger", "larger"], [undefined, "standard"]]);
+	assert.strictEqual(theme.sizeButton.attributes["aria-label"], "Text size: standard. Make larger");
+	assert.strictEqual(theme.root.attributes["data-theme"], undefined, "text size leaves night reading alone");
 }
 
 function testControlTogglesAndPersists() {
@@ -149,7 +175,7 @@ function testPrePaintScriptRunsBeforeBody() {
 	["src/layouts/ReferenceLayout.astro", "src/pages/index.astro"].forEach((file) => {
 		const source = read(file);
 		const headEnd = source.indexOf("</head>");
-		const script = source.indexOf("localStorage.getItem('pothi-theme')");
+		const script = source.indexOf("<PrePaint />");
 		const body = source.indexOf("<body>");
 		assert.ok(script !== -1, `${file} applies the stored theme inline`);
 		assert.ok(script < headEnd, `${file} applies the stored theme inside <head>`);
@@ -160,6 +186,7 @@ function testPrePaintScriptRunsBeforeBody() {
 testRunningHeadCarriesBrandNavAndControl();
 testControlStartsFromTheDayLabel();
 testControlTogglesAndPersists();
+testTextSizeStepsRoundAndPersists();
 testControlFollowsTheSystemUntilAnExplicitChoice();
 testPrePaintScriptRunsBeforeBody();
 

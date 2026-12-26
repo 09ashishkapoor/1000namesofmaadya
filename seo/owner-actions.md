@@ -31,18 +31,13 @@ site, edge caching is free performance:
 5. Purge cache after deploying the branch, then re-check with `curl -I` that `cf-cache-status: HIT`
    appears on a second request.
 
-## 3. PDF hosting decision (blocks "host the PDF on this domain")
+## 3. PDF hosting
 
-The official designed ebook is **53 MB**, which is above Cloudflare Pages' **25 MiB per-file limit**.
-It cannot be committed and deployed as a Pages asset. Options, best first:
+The official designed ebook is hosted at `files.jaikhyapaparampara.com`.
+The current V4 file is **9 MB** (checked 2026-12-24), so it would also fit under Cloudflare Pages' 25 MiB per-file limit if it ever needs to move to this domain.
 
-- **Cloudflare R2** (recommended): upload the official PDF to an R2 bucket and serve it through a
-  custom route such as `/files/...` or `pdf.1000namesofmakali.com`; then point the official ebook
-  link on `/kali-sahasranama-pdf/` at the on-domain URL. R2 costs effectively nothing at this size.
-- **Compress the PDF** under 25 MB (e.g. Ghostscript `/ebook` preset, or re-render the page images
-  to downsampled JPEG) and commit it as `public/downloads/...`.
-- **Leave it external** at `files.jaikhyapaparampara.com` (current state). The landing page still
-  ranks and converts; the download is simply not on the canonical domain.
+Its address and size are set in one place, `src/lib/officialEbook.mjs`.
+When a new version is uploaded, change them there.
 
 Already shipped: a **2.2 MB printable English edition** generated from site data at
 `/downloads/kali-sahasranama-names.pdf` (68 pages, selectable text, Devanagari included). It is

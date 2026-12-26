@@ -119,6 +119,10 @@ async function testExcerptsReadCleanlyForEveryName() {
 		const entries = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", `data_chunk_${file}.json`), "utf8"));
 		for (const entry of entries) {
 			const note = entry.english_elaboration;
+			// "VÄ\u0081c" is "Vāc" saved with the wrong encoding; the leftover control character gives it away.
+			for (const text of [entry.english_name, entry.english_one_line, note]) {
+				assert.ok(!/[\u0080-\u009f\ufffd]/.test(text), `name ${entry.index} has a garbled character: ${text.slice(0, 60)}`);
+			}
 			const excerpt = excerptNote(note);
 			assert.strictEqual(JSON.stringify(reader.excerptNote(note)), JSON.stringify(excerpt), `name ${entry.index}: browser and server agree`);
 			assert.strictEqual(JSON.stringify(reader.splitNote(note)), JSON.stringify(splitNote(note)));
@@ -238,6 +242,15 @@ async function testNameTitlesAreShortAndDistinct() {
 	}
 }
 
+function testEveryNameHasItsDay() {
+	const { reader } = loadReader();
+	const seen = new Set();
+	for (let day = 0; day < 1072; day += 1) seen.add(reader.numberOfDay(new Date(2027, 0, 1 + day, 12)));
+	assert.strictEqual(seen.size, 1072, "no name repeats until all have had their day");
+	assert.ok(seen.has(1) && seen.has(1072), "the first and last names are included");
+}
+
+testEveryNameHasItsDay();
 testExcerptsReadCleanlyForEveryName()
 	.then(testNameTitlesAreShortAndDistinct)
 	.then(() => console.log("app.js reader tests passed"))

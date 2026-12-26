@@ -2,26 +2,14 @@
 // The production notes for the book: what edition this is, how the text and
 // type were set, how the site is built, who it is credited to, and the terms
 // it is shared under. Linked from the colophon footer on every page.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { lastUpdatedDisplay as builtOn, siteVersion as version } from '../../lib/siteVersion.mjs';
 
 const siteUrl = 'https://1000namesofmakali.com';
 const canonical = `${siteUrl}/colophon/`;
 const title = 'Colophon | Adya Mahakali 1000 Names';
 const description =
 	'How this edition of the Adya Mahakali Sahasranama was made: its text, typography, production, credits, and free-sharing terms.';
-
-const versionJson = JSON.parse(
-	readFileSync(join(process.cwd(), 'public', 'version.json'), 'utf8'),
-);
-const version = versionJson.version || '1.0';
-const builtOn = new Intl.DateTimeFormat('en-US', {
-	year: 'numeric',
-	month: 'long',
-	day: 'numeric',
-	timeZone: 'UTC',
-}).format(new Date(`${versionJson.buildDate || '2026-01-01'}T00:00:00Z`));
 
 const schema = {
 	'@context': 'https://schema.org',
@@ -116,8 +104,9 @@ const schema = {
 		<p>
 			The site is static HTML generated with Astro and hand-written CSS. There is no client-side
 			framework, no accounts, and no paywall. Search runs on a prebuilt index; the reader and the names
-			hub are server-rendered, so the text is readable without JavaScript. A service worker keeps the
-			shell available offline.
+			hub are server-rendered, so the text is readable without JavaScript. After one visit a
+			service worker keeps the whole text on the device, so the reader and the chanting view open
+			without a connection.
 		</p>
 		<p>
 			The printable edition is a 68-page PDF generated from the same data, so a corrected spelling or

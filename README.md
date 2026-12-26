@@ -31,13 +31,19 @@ The site is static, fast, searchable, and open source. It requires no backend AP
 - **Night reading** on every page — a button in the running head, a pre-paint script so the choice never flashes, and a warm ink-black token set (not an inversion)
 - **Static names reference pages** for all [1,000 names of Maa Kali](https://1000namesofmakali.com/names/) — the hub plus range and per-name pages for SEO, sharing, and no-JavaScript access
 - **Individual name pages** at `/names/<slug>/` with Devanagari, IAST, alternate spellings, meaning, full elaboration, and links to names close in meaning
+- **Theme pages** at `/themes/`: every name grouped by its English meaning, from the hand-edited `src/data/themes.json`
 - **Head-term guides** for [108 names](https://1000namesofmakali.com/108-names-of-kali/), [1,008 names](https://1000namesofmakali.com/1008-names-of-kali/), [PDF](https://1000namesofmakali.com/kali-sahasranama-pdf/), [lyrics](https://1000namesofmakali.com/kali-sahasranama-lyrics/), and [benefits](https://1000namesofmakali.com/kali-sahasranama-benefits/)
 - **Printable PDF edition** generated from the site data (68 pages, Devanagari + English, 2.57 MB) with the Maa Adya Mahakali devotional image on the cover
 - **Generated sitemap** covering every URL, plus structured data (`Article`, `DefinedTerm`, `Book`, `FAQPage`, `BreadcrumbList`)
 - **Crimson Pro + Tiro Devanagari Sanskrit** typography, with the same paper, ink and cinnabar tokens in both themes
 - **Mobile-first interface** with large touch targets and resilient text wrapping
 - **Design system documented in `design-demos/POTHI-SYSTEM.md`** (supersedes `PRODUCT.md`, `DESIGN.md` and `DESIGN.json`)
-- **Offline/cache support** through a service worker
+- **Readable offline** after one visit, and installable: `src/pages/sw.js.js` generates the service worker, which keeps the whole text on the device
+- **Chanting view** at `/chant/` - one large name at a time by tap, swipe or key, with its own remembered place, the meaning if wanted, and a daily plan (108, 54, 27 or 11 names a day)
+- **Name of the day** on the home page, the same for everyone on a given date
+- **Text size** in three steps on every page, beside the night-reading control
+- **Saved names and sharing** without an account; the list stays in the reader's browser
+- **A share picture for every name** in `public/og/`, drawn by `npm run build:share-images`; run it after a name's Devanagari or IAST changes
 - **Validation baseline** with unit tests, Playwright smoke tests, accessibility checks, visual snapshots, and performance budgets
 - **Static deployment** suitable for Cloudflare Pages or any static host
 
@@ -67,6 +73,7 @@ The site is static, fast, searchable, and open source. It requires no backend AP
 │   └── pages/
 │       ├── index.astro             # Main interactive reader
 │       ├── names/                  # Hub, 100-name ranges, and per-name pages
+│       ├── themes/                 # Theme index and one page per theme
 │       ├── 108-names-of-kali/      # Head-term landing pages
 │       ├── 1008-names-of-kali/
 │       ├── kali-sahasranama-pdf/
