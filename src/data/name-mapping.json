@@ -13520,19 +13520,20 @@
    "number": 740,
    "overridden": true,
    "spelling_site": "KUMARI SEVAK'ALAYA",
-   "spelling_common": "Sevakalaya",
-   "spelling_simple": "Sevakalaya",
-   "iast": "Sevakālaya",
-   "devanagari": "सेवकालय",
+   "spelling_common": "Kumari Sevakalaya",
+   "spelling_simple": "Kumari Sevakalaya",
+   "iast": "Kumārī Sevakālaya",
+   "devanagari": "कुमारी सेवकालय",
    "variants": [
-    "Sevakālaya",
+    "KumariSevakalaya",
+    "Kumārī Sevakālaya",
     "KUMARI SEVAK'ALAYA"
    ],
    "match": "found",
    "flags": [],
    "meaning": "The abode where the Virgin Goddess is served, the temple of the Divine Maiden.",
-   "slug": "sevakalaya",
-   "page_slug": "sevakalaya"
+   "slug": "kumari-sevakalaya",
+   "page_slug": "kumari-sevakalaya"
   },
   {
    "number": 741,
@@ -13897,12 +13898,14 @@
    "overridden": true,
    "spelling_site": "PARAMESHHANI",
    "spelling_common": "Parameshani",
-   "spelling_simple": "Paramesani",
-   "iast": "Parameśānī",
-   "devanagari": "परमेशानी",
+   "spelling_simple": "Paramesvari",
+   "iast": "Parameśvarī",
+   "devanagari": "परमेश्वरी",
    "variants": [
-    "Paramesani",
-    "Parameśānī",
+    "Paramesvari",
+    "Parameshwari",
+    "Parameshvari",
+    "Parameśvarī",
     "PARAMESHHANI"
    ],
    "match": "found",
@@ -32400,18 +32403,19 @@
    "meaning": "One served by assemblages of young maidens, radiating youthful purity and primal energy."
   },
   {
-   "slug": "sevakalaya",
+   "slug": "kumari-sevakalaya",
    "primaryNumber": 740,
    "numbers": [
     740
    ],
-   "spelling_common": "Sevakalaya",
+   "spelling_common": "Kumari Sevakalaya",
    "spelling_site": "KUMARI SEVAK'ALAYA",
-   "spelling_simple": "Sevakalaya",
-   "iast": "Sevakālaya",
-   "devanagari": "सेवकालय",
+   "spelling_simple": "Kumari Sevakalaya",
+   "iast": "Kumārī Sevakālaya",
+   "devanagari": "कुमारी सेवकालय",
    "variants": [
-    "Sevakālaya",
+    "KumariSevakalaya",
+    "Kumārī Sevakālaya",
     "KUMARI SEVAK'ALAYA"
    ],
    "meaning": "The abode where the Virgin Goddess is served, the temple of the Divine Maiden."
@@ -32764,12 +32768,14 @@
    ],
    "spelling_common": "Parameshani",
    "spelling_site": "PARAMESHHANI",
-   "spelling_simple": "Paramesani",
-   "iast": "Parameśānī",
-   "devanagari": "परमेशानी",
+   "spelling_simple": "Paramesvari",
+   "iast": "Parameśvarī",
+   "devanagari": "परमेश्वरी",
    "variants": [
-    "Paramesani",
-    "Parameśānī",
+    "Paramesvari",
+    "Parameshwari",
+    "Parameshvari",
+    "Parameśvarī",
     "PARAMESHHANI"
    ],
    "meaning": "The Supreme Goddess, the Ultimate Ruler, and the Sovereign Empress."

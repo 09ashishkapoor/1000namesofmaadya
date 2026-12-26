@@ -240,9 +240,11 @@ test.describe("the daily plan", () => {
 		await page.clock.setFixedTime(at(day));
 		await openChant(page, query);
 	};
-	const choose = async (page, label) => {
+	const choose = async (page, label, shown = /^Today: /) => {
 		await plan(page).click();
 		await page.getByRole("dialog").getByRole("button", { name: label }).click();
+		// The choice takes effect just after the dialog closes.
+		await expect(plan(page)).toHaveText(shown);
 	};
 
 	test("counts today's names, says when they are done and goes on the next day", async ({ page }) => {
@@ -328,8 +330,7 @@ test.describe("the daily plan", () => {
 		await expect(plan(page)).toBeFocused();
 		await choose(page, /^54 a day/);
 		await expect(plan(page)).toHaveText("Today: 1 of 54");
-		await choose(page, "Stop the plan");
-		await expect(plan(page)).toHaveText("Daily plan");
+		await choose(page, "Stop the plan", "Daily plan");
 	});
 });
 

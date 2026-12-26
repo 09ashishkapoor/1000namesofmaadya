@@ -68,7 +68,8 @@ Examples:
 
 - `18 KUNJAR'ESHHWARA GAMINI` — legacy `कुंजेश्वर` → corrected `कुञ्जरेश्वर` (missing र)
 - `135 SHHYAMALA` — legacy `श्यामा` → corrected `श्यामला`
-- `760 PARAMESHHANI` — legacy `परमेश्वरी` → corrected `परमेशानी` (site meaning is "Ishani")
+- `740 KUMARI SEVAK'ALAYA` - legacy `कुमारी सेवक'आलय` → corrected `कुमारी सेवकालय` (stray apostrophe)
+- `760 PARAMESHHANI` - `परमेश्वरी` by the owner's decision; the English spelling stays `Parameshani`
 - `853 DRIIDHRA-RUPI-SHHIVA-RUPA` — हिन्दी nukta `ड़` → Sanskrit `दृढ`
 
 ## Rows with no elaboration text match (not mapping errors)
